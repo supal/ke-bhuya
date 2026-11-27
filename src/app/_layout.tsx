@@ -14,6 +14,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { GameProvider, useGame } from '@/game/GameContext';
 import { CharadesProvider } from '@/game/charades/CharadesContext';
+import { MafiaProvider } from '@/game/mafia/MafiaContext';
 import { RajaProvider } from '@/game/raja/RajaContext';
 import { colors } from '@/theme';
 
@@ -52,6 +53,8 @@ function RootStack() {
       <Stack.Screen name="raja/play" options={{ gestureEnabled: false }} />
       <Stack.Screen name="charades/setup" />
       <Stack.Screen name="charades/play" options={{ gestureEnabled: false }} />
+      <Stack.Screen name="mafia/setup" />
+      <Stack.Screen name="mafia/play" options={{ gestureEnabled: false }} />
       <Stack.Screen name="how-to-play" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
     </Stack>
   );
@@ -63,8 +66,10 @@ export default function RootLayout() {
       <GameProvider>
         <RajaProvider>
           <CharadesProvider>
-            <StatusBar style="light" />
-            <RootStack />
+            <MafiaProvider>
+              <StatusBar style="light" />
+              <RootStack />
+            </MafiaProvider>
           </CharadesProvider>
         </RajaProvider>
       </GameProvider>

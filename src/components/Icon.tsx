@@ -20,7 +20,15 @@ export type IconName =
   | 'shield'
   | 'refresh'
   | 'mute'
-  | 'users';
+  | 'users'
+  | 'hat'
+  | 'moon'
+  | 'sun'
+  | 'speaker'
+  | 'medic'
+  | 'house'
+  | 'clock'
+  | 'speakerOff';
 
 type Props = { name: IconName; size?: number; color: string; strokeWidth?: number };
 
@@ -131,6 +139,49 @@ export function Icon({ name, size = 24, color, strokeWidth = 2 }: Props) {
           <Circle cx={9} cy={8} r={3.5} {...stroke} />
           <Path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6" {...stroke} />
           <Path d="M15.5 4.6a3.5 3.5 0 010 6.8M18 14.4c2 .8 3.5 2.8 3.5 5.6" {...stroke} />
+        </>
+      )}
+      {name === 'hat' && (
+        <>
+          <Path d="M2.5 16.5c3.5 2.2 15.5 2.2 19 0" {...stroke} />
+          <Path d="M5.5 15.8l1.6-7.6c.3-1.4 1.7-2.1 3-1.6L12 7.3l1.9-.7c1.3-.5 2.7.2 3 1.6l1.6 7.6" {...stroke} />
+          <Path d="M6.3 12.4h11.4" {...stroke} />
+        </>
+      )}
+      {name === 'moon' && <Path d="M20.5 14.5A8.5 8.5 0 019.5 3.5a8.5 8.5 0 1011 11z" {...stroke} />}
+      {name === 'sun' && (
+        <>
+          <Circle cx={12} cy={12} r={4.2} {...stroke} />
+          <Path
+            d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"
+            {...stroke}
+          />
+        </>
+      )}
+      {name === 'speaker' && (
+        <>
+          <Path d="M11 5L6 9H3v6h3l5 4V5z" {...stroke} />
+          <Path d="M15.5 8.5a5 5 0 010 7M18.5 5.5a9 9 0 010 13" {...stroke} />
+        </>
+      )}
+      {name === 'medic' && <Path d="M10 4h4v6h6v4h-6v6h-4v-6H4v-4h6z" {...stroke} />}
+      {name === 'house' && (
+        <>
+          <Path d="M3 11l9-7 9 7" {...stroke} />
+          <Path d="M5 9.5V20h14V9.5" {...stroke} />
+          <Path d="M10 20v-5h4v5" {...stroke} />
+        </>
+      )}
+      {name === 'speakerOff' && (
+        <>
+          <Path d="M11 5L6 9H3v6h3l5 4V5z" {...stroke} />
+          <Path d="M16 9.5l5 5M21 9.5l-5 5" {...stroke} />
+        </>
+      )}
+      {name === 'clock' && (
+        <>
+          <Circle cx={12} cy={13} r={8} {...stroke} />
+          <Path d="M12 9v4l2.5 2M9.5 2.5h5" {...stroke} />
         </>
       )}
     </Svg>
