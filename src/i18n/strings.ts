@@ -119,7 +119,7 @@ export const strings = {
     privacyPolicy: 'গোপনীয়তা নীতি',
   },
   en: {
-    appName: 'Ke Bhuya?',
+    appName: 'Ke Vua?',
     tagline: 'One-phone party games for friends',
     chooseGame: 'Choose a game',
     imposterTitle: 'Imposter',

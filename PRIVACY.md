@@ -1,4 +1,4 @@
-# Privacy Policy — কে ভুয়া? (Ke Bhuya?)
+# Privacy Policy — কে ভুয়া? (Ke Vua?)
 
 *Effective date: 19 November 2026*
 

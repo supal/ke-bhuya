@@ -56,7 +56,7 @@ Character limits: app name 30, short description 80, full description 4000.
 **App name**
 
 ```
-Ke Bhuya? Bangla Party Game
+Ke Vua? Bangla Party Game
 ```
 
 **Short description**
@@ -68,7 +68,7 @@ One-phone Bangla imposter party game. Everyone knows the word, except one!
 **Full description**
 
 ```
-Ke Bhuya? ("Who's the fake?") is a Bangla party game for friends and family. All you need is one phone, and no internet.
+Ke Vua? ("Who's the fake?") is a Bangla party game for friends and family. All you need is one phone, and no internet.
 
 How to play
 • Add 3 to 12 players and pick your topics.

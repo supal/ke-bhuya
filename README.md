@@ -1,4 +1,4 @@
-# কে ভুয়া? (Ke Bhuya?)
+# কে ভুয়া? (Ke Vua?)
 
 A collection of Bangla pass-and-play party games for Android, built with Expo (React Native):
 
