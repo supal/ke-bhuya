@@ -50,6 +50,8 @@ src/
   components/          ui.tsx, game.tsx (shared game pieces), roles.tsx, avatars.tsx, Icon.tsx
     imposter/          BotPhases.tsx: clue chat, secret votes and last chance with computer players
   theme.ts             Colours and fonts
+plugins/
+  withTextAdvanceWidth.js  Config plugin: stops Android 15+ from cutting the last word off Bangla text
 ```
 
 ### Adding words or a topic

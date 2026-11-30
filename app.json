@@ -41,7 +41,8 @@
           "resizeMode": "contain",
           "backgroundColor": "#15132B"
         }
-      ]
+      ],
+      "./plugins/withTextAdvanceWidth"
     ],
     "experiments": {
       "typedRoutes": true
