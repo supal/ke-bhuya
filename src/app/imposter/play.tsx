@@ -15,8 +15,9 @@ import {
   useQuitGuard,
 } from '@/components/game';
 import { Icon } from '@/components/Icon';
+import { BotCluesPhase, BotLastChance, BotVotePhase } from '@/components/imposter/BotPhases';
 import { Button, Screen, T } from '@/components/ui';
-import { categoryById, type GameState } from '@/game/engine';
+import { categoryById, hasBots, humanIndexes, type GameState } from '@/game/engine';
 import { useGame } from '@/game/GameContext';
 import { num, type Lang, type Strings } from '@/i18n/strings';
 import { colors, radius } from '@/theme';
@@ -41,9 +42,17 @@ export default function Play() {
     case 'pass':
       return <PassPhase key={`pass-${game.round.number}-${game.revealIndex}`} {...common} />;
     case 'clues':
-      return <CluesPhase key={`clues-${game.round.number}`} {...common} />;
+      return hasBots(game) ? (
+        <BotCluesPhase key={`clues-${game.round.number}`} {...common} />
+      ) : (
+        <CluesPhase key={`clues-${game.round.number}`} {...common} />
+      );
     case 'vote':
-      return <VotePhase key={`vote-${game.round.number}`} {...common} />;
+      return hasBots(game) ? (
+        <BotVotePhase key={`vote-${game.round.number}`} {...common} />
+      ) : (
+        <VotePhase key={`vote-${game.round.number}`} {...common} />
+      );
     case 'result':
       return (
         <ResultPhase
@@ -73,22 +82,24 @@ function PassPhase({ game, t, lang, onQuit }: PhaseProps) {
   const index = game.revealIndex;
   const name = game.players[index];
   const isImposter = game.round.imposters.includes(index);
-  const isLast = index === game.players.length - 1;
+  const humans = humanIndexes(game);
+  const pos = humans.indexOf(index);
+  const isLast = pos === humans.length - 1;
+  const solo = humans.length === 1;
 
   return (
     <Screen>
-      <TopBar label={t.playerOf(index + 1, game.players.length)} onQuit={onQuit} />
-      <View style={styles.dots} accessible={false}>
-        {game.players.map((p, i) => (
-          <View
-            key={p}
-            style={[
-              styles.dot,
-              { backgroundColor: i < index ? colors.mint : i === index ? colors.marigold : colors.line },
-            ]}
-          />
-        ))}
-      </View>
+      <TopBar label={solo ? t.roundLabel(game.round.number) : t.playerOf(pos + 1, humans.length)} onQuit={onQuit} />
+      {!solo && (
+        <View style={styles.dots} accessible={false}>
+          {humans.map((p, k) => (
+            <View
+              key={p}
+              style={[styles.dot, { backgroundColor: k < pos ? colors.mint : k === pos ? colors.marigold : colors.line }]}
+            />
+          ))}
+        </View>
+      )}
 
       <View style={styles.passTop}>
         {holding ? (
@@ -128,6 +139,22 @@ function PassPhase({ game, t, lang, onQuit }: PhaseProps) {
               </T>
             </View>
           )
+        ) : solo ? (
+          <View style={{ alignItems: 'center', gap: 4 }}>
+            <T
+              font="display"
+              size={52}
+              color={colors.marigold}
+              style={[styles.center, { lineHeight: 64 }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+            >
+              {t.yourCard(name)}
+            </T>
+            <T size={16} color={colors.textSoft} style={styles.center}>
+              {t.soloCardSub}
+            </T>
+          </View>
         ) : (
           <View style={{ alignItems: 'center' }}>
             <T size={18} color={colors.textMuted}>
@@ -392,7 +419,9 @@ function ResultPhase({ game, t, lang, onQuit, onEnd }: PhaseProps & { onEnd: () 
           </T>
         </View>
 
-        {pending ? (
+        {pending && hasBots(game) ? (
+          <BotLastChance game={game} t={t} lang={lang} />
+        ) : pending ? (
           <View style={styles.panel}>
             <T font="displayBold" size={20} color={colors.marigold}>
               {t.lastChance}

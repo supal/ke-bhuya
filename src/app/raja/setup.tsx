@@ -1,10 +1,14 @@
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
+import { Avatar } from '@/components/avatars';
 import { parseDigits } from '@/components/game';
+import { Icon } from '@/components/Icon';
 import { RoleBadge, ROLE_STYLE } from '@/components/roles';
 import { Button, Choice, IconButton, Screen, SectionTitle, T } from '@/components/ui';
+import { BOT_NAMES } from '@/game/bots';
+import { BOT_LEVELS, type Seat } from '@/game/engine';
 import { useGame } from '@/game/GameContext';
 import { ROLES, ROUND_OPTIONS, validateRaja } from '@/game/raja/engine';
 import { useRaja } from '@/game/raja/RajaContext';
@@ -16,7 +20,20 @@ export default function RajaSetup() {
   const { t, lang, settings: shared } = useGame();
   const { r, settings, updateSettings, dispatch } = useRaja();
   const [error, setError] = useState<string | null>(null);
-  const { players, points, catcher, rounds } = settings;
+  const { players, points, catcher, rounds, bots, botLevel } = settings;
+  const anyBot = bots.some(Boolean);
+
+  // Computer seats take robot names in seat order.
+  const seats: Seat[] = players.map((p, i) => {
+    if (!bots[i]) return { name: p, bot: false };
+    const k = bots.slice(0, i).filter(Boolean).length;
+    return { name: BOT_NAMES[k][lang], bot: true };
+  });
+
+  function setBots(next: boolean[]) {
+    updateSettings({ bots: next });
+    setError(null);
+  }
 
   // First visit: borrow the first four names from the Imposter player list.
   useEffect(() => {
@@ -33,9 +50,9 @@ export default function RajaSetup() {
   }
 
   function start() {
-    const problem = validateRaja(settings);
+    const problem = validateRaja(seats);
     if (problem) return setError(r[problem]);
-    dispatch({ type: 'start', settings });
+    dispatch({ type: 'start', settings, seats });
     router.push('/raja/play');
   }
 
@@ -53,24 +70,75 @@ export default function RajaSetup() {
           <View style={styles.section}>
             <SectionTitle>{r.players}</SectionTitle>
             <View style={styles.grid2}>
-              {players.map((p, i) => (
-                <View key={i} style={styles.nameField}>
-                  <T size={13} color={colors.textMuted}>
-                    {num(i + 1, lang)}
-                  </T>
-                  <TextInput
-                    value={p}
-                    onChangeText={(v) => setPlayer(i, v)}
-                    placeholder={r.playerN(i + 1)}
-                    placeholderTextColor={colors.textMuted}
-                    accessibilityLabel={r.playerN(i + 1)}
-                    maxLength={20}
-                    style={styles.nameInput}
-                  />
+              <Choice
+                label={r.soloQuick}
+                selected={bots.join() === 'false,true,true,true'}
+                onPress={() => setBots([false, true, true, true])}
+                style={{ flex: 1 }}
+              />
+              <Choice label={r.allPeople} selected={!anyBot} onPress={() => setBots([false, false, false, false])} style={{ flex: 1 }} />
+            </View>
+            <View style={{ gap: 8 }}>
+              {seats.map((seat, i) => (
+                <View key={i} style={[styles.seatRow, seat.bot && styles.seatBot]}>
+                  {seat.bot ? (
+                    <>
+                      <Avatar name={seat.name} index={i} bot size={30} />
+                      <T font="bodySemi" size={16} style={{ flex: 1 }} numberOfLines={1}>
+                        {seat.name}
+                      </T>
+                    </>
+                  ) : (
+                    <>
+                      <T size={13} color={colors.textMuted} style={{ width: 18, textAlign: 'center' }}>
+                        {num(i + 1, lang)}
+                      </T>
+                      <TextInput
+                        value={players[i]}
+                        onChangeText={(v) => setPlayer(i, v)}
+                        placeholder={r.playerN(i + 1)}
+                        placeholderTextColor={colors.textMuted}
+                        accessibilityLabel={r.playerN(i + 1)}
+                        maxLength={20}
+                        style={styles.nameInput}
+                      />
+                    </>
+                  )}
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={seat.bot ? r.makeHuman(i + 1) : r.makeBot(i + 1)}
+                    onPress={() => setBots(bots.map((b, j) => (j === i ? !b : b)))}
+                    hitSlop={4}
+                    style={[styles.seatToggle, seat.bot && { backgroundColor: '#7C9CFF' }]}
+                  >
+                    <Icon name={seat.bot ? 'person' : 'robot'} size={20} color={seat.bot ? colors.ink : '#B9C9FF'} />
+                  </Pressable>
                 </View>
               ))}
             </View>
+            {anyBot && (
+              <T size={13} color={colors.textMuted}>
+                {r.botNote}
+              </T>
+            )}
           </View>
+
+          {anyBot && (
+            <View style={styles.section}>
+              <SectionTitle>{t.botLevelTitle}</SectionTitle>
+              <View style={styles.grid2}>
+                {BOT_LEVELS.map((lv) => (
+                  <Choice
+                    key={lv}
+                    label={t.botLevel[lv]}
+                    selected={botLevel === lv}
+                    onPress={() => updateSettings({ botLevel: lv })}
+                    style={[{ flex: 1 }, botLevel === lv && { backgroundColor: '#7C9CFF', borderColor: '#7C9CFF' }]}
+                  />
+                ))}
+              </View>
+            </View>
+          )}
 
           <View style={styles.section}>
             <SectionTitle>{r.pointsTitle}</SectionTitle>
@@ -154,6 +222,27 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
   },
   nameInput: { flex: 1, minWidth: 0, color: colors.text, fontFamily: fonts.body, fontSize: 16, paddingVertical: 0 },
+  seatRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    height: 52,
+    paddingLeft: 12,
+    paddingRight: 6,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderColor: colors.lineStrong,
+    backgroundColor: colors.surface,
+  },
+  seatBot: { backgroundColor: 'rgba(124,156,255,0.12)', borderColor: '#5A6BB8', paddingLeft: 10 },
+  seatToggle: {
+    width: 40,
+    height: 40,
+    borderRadius: 12,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surfaceMuted,
+  },
   pointTile: {
     width: '48.5%',
     flexGrow: 1,

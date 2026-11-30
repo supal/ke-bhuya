@@ -33,6 +33,26 @@ export default function Home() {
           </T>
         </View>
 
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${t.soloBannerTitle} ${t.soloBannerSub}`}
+          onPress={() => router.push({ pathname: '/imposter/setup', params: { mode: 'solo' } })}
+          style={({ pressed }) => [styles.soloBanner, pressed && { opacity: 0.85 }]}
+        >
+          <View style={styles.soloIcon}>
+            <Icon name="robot" size={30} color={colors.ink} strokeWidth={1.8} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <T font="displayBold" size={20} style={{ lineHeight: 26 }}>
+              {t.soloBannerTitle}
+            </T>
+            <T size={14} color={colors.textSoft}>
+              {t.soloBannerSub}
+            </T>
+          </View>
+          <Icon name="chevron" size={24} color="#9DB4FF" strokeWidth={2.2} />
+        </Pressable>
+
         <View style={{ gap: 12 }}>
           <SectionTitle>{t.chooseGame}</SectionTitle>
 
@@ -42,6 +62,7 @@ export default function Home() {
             title={t.imposterTitle}
             desc={t.imposterDesc}
             meta={t.playersRange}
+            solo={t.soloOk}
             onPress={() => router.push('/imposter/setup')}
           />
           <GameCard
@@ -50,6 +71,7 @@ export default function Home() {
             title={r.title}
             desc={r.desc}
             meta={r.playersMeta}
+            solo={t.soloOk}
             onPress={() => router.push('/raja/setup')}
           />
           <GameCard
@@ -57,7 +79,7 @@ export default function Home() {
             color="#7C9CFF"
             title={c.title}
             desc={c.desc}
-            meta={c.meta}
+            meta={`${c.meta} · ${t.teamsOnly}`}
             onPress={() => router.push('/charades/setup')}
           />
         </View>
@@ -83,6 +105,7 @@ function GameCard({
   title,
   desc,
   meta,
+  solo,
   onPress,
 }: {
   icon: IconName;
@@ -90,6 +113,8 @@ function GameCard({
   title: string;
   desc: string;
   meta: string;
+  /** Label for the "can be played solo" tag, if the game can. */
+  solo?: string;
   onPress: () => void;
 }) {
   return (
@@ -109,9 +134,19 @@ function GameCard({
         <T size={14} color={colors.textSoft}>
           {desc}
         </T>
-        <T size={13} color={colors.textMuted}>
-          {meta}
-        </T>
+        <View style={styles.metaRow}>
+          <T size={13} color={colors.textMuted}>
+            {meta}
+          </T>
+          {solo ? (
+            <View style={styles.soloTag}>
+              <Icon name="robot" size={14} color="#B9C9FF" strokeWidth={2.2} />
+              <T font="bodySemi" size={12} color="#B9C9FF">
+                {solo}
+              </T>
+            </View>
+          ) : null}
+        </View>
       </View>
       <Icon name="chevron" size={26} color={color} strokeWidth={2.2} />
     </Pressable>
@@ -160,6 +195,35 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
   },
   gameIcon: { width: 56, height: 56, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  metaRow: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 8, rowGap: 2 },
+  soloTag: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 1,
+    borderRadius: radius.pill,
+    backgroundColor: 'rgba(124,156,255,0.18)',
+  },
+  soloBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    paddingVertical: 14,
+    paddingHorizontal: 16,
+    borderRadius: radius.lg,
+    borderWidth: 2,
+    borderColor: '#7C9CFF',
+    backgroundColor: 'rgba(124,156,255,0.14)',
+  },
+  soloIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 14,
+    backgroundColor: '#7C9CFF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   helpButton: {
     marginTop: 'auto',
     alignSelf: 'center',

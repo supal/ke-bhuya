@@ -20,7 +20,9 @@ export type IconName =
   | 'shield'
   | 'refresh'
   | 'mute'
-  | 'users';
+  | 'users'
+  | 'robot'
+  | 'pencil';
 
 type Props = { name: IconName; size?: number; color: string; strokeWidth?: number };
 
@@ -133,6 +135,16 @@ export function Icon({ name, size = 24, color, strokeWidth = 2 }: Props) {
           <Path d="M15.5 4.6a3.5 3.5 0 010 6.8M18 14.4c2 .8 3.5 2.8 3.5 5.6" {...stroke} />
         </>
       )}
+      {name === 'robot' && (
+        <>
+          <Path d="M7.5 8h9a3 3 0 013 3v5a3 3 0 01-3 3h-9a3 3 0 01-3-3v-5a3 3 0 013-3z" {...stroke} />
+          <Path d="M12 8V5.2M2.5 12.5v3M21.5 12.5v3M10 16.2h4" {...stroke} />
+          <Circle cx={12} cy={4.2} r={1.1} {...stroke} />
+          <Circle cx={9.3} cy={12.8} r={1.1} fill={color} />
+          <Circle cx={14.7} cy={12.8} r={1.1} fill={color} />
+        </>
+      )}
+      {name === 'pencil' && <Path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16v4z" {...stroke} />}
     </Svg>
   );
 }

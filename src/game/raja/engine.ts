@@ -1,4 +1,4 @@
-import { shuffle } from '@/game/engine';
+import { shuffle, type BotLevel, type Seat } from '@/game/engine';
 
 export type Role = 'raja' | 'mantri' | 'police' | 'chor';
 export const ROLES: Role[] = ['raja', 'mantri', 'police', 'chor'];
@@ -11,7 +11,11 @@ export type Points = Record<Role, number>;
 export const DEFAULT_POINTS: Points = { raja: 1000, mantri: 800, police: 500, chor: 0 };
 
 export type RajaSettings = {
+  /** People's names per seat (kept even while a seat is a computer). */
   players: string[];
+  /** bots[i]: seat i is a computer player. */
+  bots: boolean[];
+  botLevel: BotLevel;
   points: Points;
   /** Who must find the thief. Families play it both ways. */
   catcher: Catcher;
@@ -31,6 +35,8 @@ export type RajaPhase = 'deal' | 'showdown' | 'result' | 'final';
 
 export type RajaState = {
   players: string[];
+  bot: boolean[];
+  botLevel: BotLevel;
   points: Points;
   catcher: Catcher;
   totalRounds: number;
@@ -41,7 +47,7 @@ export type RajaState = {
 };
 
 export type RajaAction =
-  | { type: 'start'; settings: RajaSettings }
+  | { type: 'start'; settings: RajaSettings; seats: Seat[] }
   | { type: 'nextReveal' }
   | { type: 'accuse'; index: number }
   | { type: 'next' };
@@ -74,27 +80,40 @@ export function scoreRound(roles: Role[], points: Points, catcher: Catcher, accu
   return gained;
 }
 
-export function startRaja(settings: RajaSettings): RajaState {
+/** The first person (not computer) at or after seat `from`, or -1. */
+export function nextHumanSeat(bot: boolean[], from: number) {
+  for (let i = from; i < bot.length; i++) if (!bot[i]) return i;
+  return -1;
+}
+
+export function startRaja(settings: RajaSettings, seats: Seat[]): RajaState {
+  const bot = seats.map((s) => s.bot);
   return {
-    players: settings.players.map((p) => p.trim()),
+    players: seats.map((s) => s.name.trim()),
+    bot,
+    botLevel: settings.botLevel,
     points: settings.points,
     catcher: settings.catcher,
     totalRounds: settings.rounds,
-    scores: settings.players.map(() => 0),
+    scores: seats.map(() => 0),
     round: dealRound(1),
     phase: 'deal',
-    revealIndex: 0,
+    revealIndex: Math.max(0, nextHumanSeat(bot, 0)),
   };
 }
 
 export function rajaReducer(state: RajaState | null, action: RajaAction): RajaState | null {
-  if (action.type === 'start') return startRaja(action.settings);
+  if (action.type === 'start') return startRaja(action.settings, action.seats);
   if (!state) return state;
 
   switch (action.type) {
-    case 'nextReveal':
-      if (state.revealIndex + 1 < state.players.length) return { ...state, revealIndex: state.revealIndex + 1 };
+    case 'nextReveal': {
+      if (state.phase !== 'deal') return state;
+      // Computer players read their slips without the phone.
+      const next = nextHumanSeat(state.bot, state.revealIndex + 1);
+      if (next >= 0) return { ...state, revealIndex: next };
       return { ...state, phase: 'showdown' };
+    }
 
     case 'accuse': {
       if (state.round.gained) return state;
@@ -110,12 +129,18 @@ export function rajaReducer(state: RajaState | null, action: RajaAction): RajaSt
 
     case 'next':
       if (state.round.number >= state.totalRounds) return { ...state, phase: 'final' };
-      return { ...state, round: dealRound(state.round.number + 1), phase: 'deal', revealIndex: 0 };
+      return {
+        ...state,
+        round: dealRound(state.round.number + 1),
+        phase: 'deal',
+        revealIndex: Math.max(0, nextHumanSeat(state.bot, 0)),
+      };
   }
 }
 
-export function validateRaja(s: RajaSettings): 'errNames' | 'errDuplicate' | null {
-  const names = s.players.map((p) => p.trim());
+export function validateRaja(seats: Seat[]): 'errNames' | 'errDuplicate' | 'errNoHuman' | null {
+  const names = seats.map((p) => p.name.trim());
+  if (!seats.some((p) => !p.bot)) return 'errNoHuman';
   if (names.length !== PLAYER_COUNT || names.some((n) => !n)) return 'errNames';
   if (new Set(names.map((n) => n.toLowerCase())).size !== names.length) return 'errDuplicate';
   return null;

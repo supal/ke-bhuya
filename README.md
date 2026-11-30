@@ -7,6 +7,7 @@ A collection of Bangla pass-and-play party games for Android, built with Expo (R
 - **ডাম্ব শারাডস (Dumb Charades):** 2–4 teams. The actor sees a prompt (proverbs, actions, animals, jobs, food, places) and acts it out against the clock.
 
 - One phone, 3–12 players, works fully offline
+- Play solo: computer players can take any seat in Imposter and রাজা-মন্ত্রী-চোর-পুলিশ, alone or mixed with people, at easy, medium or hard
 - Bangla and English interface
 - 6 topics with about 200 words: খাবার, জায়গা, ঘরের জিনিস, পেশা, উৎসব, খেলাধুলা
 - 1 or 2 imposters, an optional topic hint for the imposter, a clue timer, and a running scoreboard
@@ -39,18 +40,23 @@ src/
     how-to-play.tsx    Imposter rules
   game/
     engine.ts          Imposter logic (reducer, word picking, scoring)
+    bots.ts, clues.ts  Imposter computer players and the clue lists they use
     GameContext.tsx    Language, Imposter settings and game state
-    raja/, charades/   Each game's pure logic (engine.ts) and state provider
+    raja/, charades/   Each game's pure logic (engine.ts) and state provider; raja/bots.ts for Raja computer players
   data/words.json      Imposter word lists (Charades also uses jobs, food, places)
+  data/clues.json      Clues for every Imposter word (8 each, Bangla + English) and vague clues per topic
   data/charades.json   Charades prompts: proverbs, actions, animals
   i18n/                strings.ts (shared + Imposter), raja.ts, charades.ts
-  components/          ui.tsx, game.tsx (shared game pieces), roles.tsx, Icon.tsx
+  components/          ui.tsx, game.tsx (shared game pieces), roles.tsx, avatars.tsx, Icon.tsx
+    imposter/          BotPhases.tsx: clue chat, secret votes and last chance with computer players
   theme.ts             Colours and fonts
 ```
 
 ### Adding words or a topic
 
 Edit `src/data/words.json`. Each word has `bn` and `en`. A new topic shows up on the setup screen automatically.
+
+Computer players only know the clues in `src/data/clues.json`, so give every new word 8 clues there as `[bangla, english]` pairs: some that other words in the topic share (so the imposter can hide behind them) and some only this word has. A clue must not contain the word itself, and the same Bangla clue should always have the same English. A new topic also needs a few vague `generic` clues.
 
 ### Scoring
 

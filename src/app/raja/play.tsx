@@ -4,12 +4,14 @@ import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { Avatar } from '@/components/avatars';
 import { CardChip, FootNote, HoldButton, RevealCard, sharedStyles, TopBar, useQuitGuard } from '@/components/game';
 import { Icon } from '@/components/Icon';
 import { RoleBadge, ROLE_STYLE } from '@/components/roles';
 import { Button, Screen, T } from '@/components/ui';
 import { useGame } from '@/game/GameContext';
-import { ranking, roleIndex, suspects, type RajaState } from '@/game/raja/engine';
+import { botCatch, botLine, SAY_OPTIONS, type Line } from '@/game/raja/bots';
+import { ranking, roleIndex, suspects, type RajaState, type Role } from '@/game/raja/engine';
 import { useRaja } from '@/game/raja/RajaContext';
 import { num, type Lang } from '@/i18n/strings';
 import type { RajaStrings } from '@/i18n/raja';
@@ -36,7 +38,11 @@ export default function RajaPlay() {
     case 'deal':
       return <DealPhase key={`deal-${game.round.number}-${game.revealIndex}`} {...common} />;
     case 'showdown':
-      return <ShowdownPhase key={`show-${game.round.number}`} {...common} />;
+      return game.bot[roleIndex(game.round, game.catcher)] ? (
+        <BotCatcherShowdown key={`show-${game.round.number}`} {...common} />
+      ) : (
+        <ShowdownPhase key={`show-${game.round.number}`} {...common} />
+      );
     case 'result':
       return <ResultPhase key={`result-${game.round.number}`} {...common} />;
     case 'final':
@@ -56,21 +62,29 @@ function DealPhase({ game, r, lang, onQuit }: PhaseProps) {
   const name = game.players[index];
   const role = game.round.roles[index];
   const style = ROLE_STYLE[role];
-  const isLast = index === game.players.length - 1;
+  const humans = game.bot.flatMap((b, i) => (b ? [] : [i]));
+  const pos = humans.indexOf(index);
+  const isLast = pos === humans.length - 1;
+  const solo = humans.length === 1;
   const tip =
     role === 'raja' ? r.tipRaja : role === 'chor' ? r.tipChor(game.catcher) : role === game.catcher ? r.tipCatcher : r.tipSafe;
 
   return (
     <Screen>
-      <TopBar label={`${r.roundOf(game.round.number, game.totalRounds)} · ${r.slipOf(index + 1, game.players.length)}`} onQuit={onQuit} />
-      <View style={styles.dots}>
-        {game.players.map((p, i) => (
-          <View
-            key={p}
-            style={[styles.dot, { backgroundColor: i < index ? colors.mint : i === index ? colors.marigold : colors.line }]}
-          />
-        ))}
-      </View>
+      <TopBar
+        label={solo ? r.roundOf(game.round.number, game.totalRounds) : `${r.roundOf(game.round.number, game.totalRounds)} · ${r.slipOf(pos + 1, humans.length)}`}
+        onQuit={onQuit}
+      />
+      {!solo && (
+        <View style={styles.dots}>
+          {humans.map((p, k) => (
+            <View
+              key={p}
+              style={[styles.dot, { backgroundColor: k < pos ? colors.mint : k === pos ? colors.marigold : colors.line }]}
+            />
+          ))}
+        </View>
+      )}
 
       <View style={styles.top}>
         {holding ? (
@@ -87,6 +101,15 @@ function DealPhase({ game, r, lang, onQuit }: PhaseProps) {
               {tip}
             </T>
           </RevealCard>
+        ) : solo ? (
+          <View style={{ alignItems: 'center', gap: 4 }}>
+            <T font="display" size={52} color={colors.marigold} style={[sharedStyles.center, { lineHeight: 64 }]}>
+              {r.soloSlip}
+            </T>
+            <T size={16} color={colors.textSoft} style={sharedStyles.center}>
+              {r.soloSlipSub}
+            </T>
+          </View>
         ) : (
           <View style={{ alignItems: 'center' }}>
             <T size={18} color={colors.textMuted}>
@@ -140,6 +163,10 @@ function ShowdownPhase({ game, r, onQuit }: PhaseProps) {
   const other = game.catcher === 'police' ? 'mantri' : 'police';
   const catcherName = game.players[catcherIdx];
   const options = suspects(game.round, game.catcher);
+  const [lines] = useState<Record<number, Line>>(() =>
+    Object.fromEntries(options.filter((i) => game.bot[i]).map((i) => [i, botLine(game, i)])),
+  );
+  const anyBotSuspect = options.some((i) => game.bot[i]);
 
   return (
     <Screen>
@@ -181,7 +208,7 @@ function ShowdownPhase({ game, r, onQuit }: PhaseProps) {
             {r.ask(catcherName)}
           </T>
           <T size={15} color={colors.textMuted} style={sharedStyles.center}>
-            {r.hintTwo(other)}
+            {anyBotSuspect ? r.listen : r.hintTwo(other)}
           </T>
         </View>
 
@@ -205,11 +232,22 @@ function ShowdownPhase({ game, r, onQuit }: PhaseProps) {
                     <Icon name="check" size={15} color={colors.ink} strokeWidth={3.2} />
                   </View>
                 )}
-                <View style={[styles.hiddenSlip, on && { borderColor: colors.coral }]}>
-                  <T font="display" size={46} color={on ? colors.coralText : colors.textMuted} style={{ lineHeight: 56 }}>
-                    ?
-                  </T>
-                </View>
+                {lines[i] && (
+                  <View style={styles.speech}>
+                    <T font="bodySemi" size={14} style={{ lineHeight: 20 }}>
+                      {lineText(r, lines[i], other, game.players[options.find((x) => x !== i)!])}
+                    </T>
+                  </View>
+                )}
+                {game.bot[i] ? (
+                  <Avatar name={game.players[i]} index={i} bot size={64} />
+                ) : (
+                  <View style={[styles.hiddenSlip, on && { borderColor: colors.coral }]}>
+                    <T font="display" size={46} color={on ? colors.coralText : colors.textMuted} style={{ lineHeight: 56 }}>
+                      ?
+                    </T>
+                  </View>
+                )}
                 <T font={on ? 'bodyBold' : 'bodySemi'} size={19} numberOfLines={1}>
                   {game.players[i]}
                 </T>
@@ -218,6 +256,11 @@ function ShowdownPhase({ game, r, onQuit }: PhaseProps) {
           })}
         </View>
 
+        {anyBotSuspect && game.botLevel === 'easy' && (
+          <T size={14} color="#B9C9FF" style={sharedStyles.center}>
+            {r.easyTell}
+          </T>
+        )}
         <T size={14} color={colors.textMuted} style={sharedStyles.center}>
           {r.warning(catcherName, game.points[game.catcher])}
         </T>
@@ -236,6 +279,166 @@ function ShowdownPhase({ game, r, onQuit }: PhaseProps) {
           dispatch({ type: 'accuse', index: picked });
         }}
       />
+    </Screen>
+  );
+}
+
+/** What a suspect's line reads as. */
+function lineText(r: RajaStrings, line: Line, innocentRole: Role, otherName: string) {
+  if (line === 'confident') return r.lineConfident(innocentRole);
+  if (line === 'nervous') return r.lineNervous(innocentRole);
+  if (line === 'blame') return r.lineBlame(otherName);
+  return r.lineSilent;
+}
+
+/* Showdown with a computer catcher: suspects speak, then it decides --- */
+
+function BotCatcherShowdown({ game, r, onQuit }: PhaseProps) {
+  const { dispatch } = useRaja();
+  const catcherIdx = roleIndex(game.round, game.catcher);
+  const catcherName = game.players[catcherIdx];
+  const rajaIdx = roleIndex(game.round, 'raja');
+  const [a, b] = suspects(game.round, game.catcher);
+  const innocent: Role = game.catcher === 'police' ? 'mantri' : 'police';
+  const people = game.bot.filter((x) => !x).length;
+  const speakers = [a, b].filter((i) => !game.bot[i]);
+
+  const [lines, setLines] = useState<Record<number, Line>>(() =>
+    Object.fromEntries([a, b].filter((i) => game.bot[i]).map((i) => [i, botLine(game, i)])),
+  );
+  const [turn, setTurn] = useState(0);
+  const [picked, setPicked] = useState<Line | null>(null);
+  const choosing = turn < speakers.length;
+  const me = speakers[turn];
+  const otherOf = (i: number) => (i === a ? b : a);
+
+  useEffect(() => {
+    if (choosing) return;
+    const id = setTimeout(() => {
+      const accused = botCatch(game, lines);
+      const right = game.round.roles[accused] === 'chor';
+      Haptics.notificationAsync(right ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Error).catch(
+        () => {},
+      );
+      dispatch({ type: 'accuse', index: accused });
+    }, 2200);
+    return () => clearTimeout(id);
+  }, [choosing, game, lines, dispatch]);
+
+  const myRole = me != null ? game.round.roles[me] : null;
+  const humanIsRaja = people === 1 && !game.bot[rajaIdx];
+
+  return (
+    <Screen>
+      <TopBar label={r.roundOf(game.round.number, game.totalRounds)} onQuit={onQuit} />
+      <ScrollView contentContainerStyle={{ gap: 14, paddingBottom: 12 }} showsVerticalScrollIndicator={false}>
+        <View style={styles.revealedRow}>
+          {[
+            { idx: rajaIdx, role: 'raja' as const },
+            { idx: catcherIdx, role: game.catcher },
+          ].map(({ idx, role }) => (
+            <View
+              key={role}
+              style={[styles.revealed, { borderColor: ROLE_STYLE[role].color, backgroundColor: `${ROLE_STYLE[role].color}1F` }]}
+            >
+              <RoleBadge role={role} size={40} />
+              <View style={{ flex: 1 }}>
+                <T size={13} color={ROLE_STYLE[role].text}>
+                  {r.role[role]}
+                </T>
+                <T font="bodyBold" size={16} numberOfLines={1}>
+                  {game.players[idx]}
+                </T>
+              </View>
+            </View>
+          ))}
+        </View>
+
+        <View style={styles.thinker}>
+          <Avatar name={catcherName} index={catcherIdx} bot size={56} />
+          <View style={{ flex: 1, gap: 6 }}>
+            <T size={14} color={ROLE_STYLE[game.catcher].text} accessibilityLiveRegion="polite">
+              {r.deciding(catcherName)}
+            </T>
+            <View style={styles.speechInline}>
+              <T font="bodySemi" size={15}>
+                {r.pondering(game.players[a], game.players[b])}
+              </T>
+            </View>
+          </View>
+        </View>
+
+        {[a, b].map((i) => (
+          <View key={i} style={styles.suspectLine}>
+            <Avatar name={game.players[i]} index={i} bot={game.bot[i]} size={40} />
+            <View style={{ flex: 1, gap: 4 }}>
+              <T size={13} color={colors.textMuted}>
+                {game.players[i]}
+              </T>
+              <View style={styles.speechInline}>
+                <T font="bodySemi" size={15} color={lines[i] ? colors.text : colors.textMuted}>
+                  {lines[i] ? lineText(r, lines[i], innocent, game.players[otherOf(i)]) : '…'}
+                </T>
+              </View>
+            </View>
+          </View>
+        ))}
+
+        {choosing && me != null ? (
+          <View style={{ gap: 10 }}>
+            {people === 1 && myRole ? (
+              <View style={[styles.mySlip, myRole === 'chor' && { borderColor: colors.coral, backgroundColor: 'rgba(255,107,107,0.12)' }]}>
+                <T font="displayBold" size={20} color={myRole === 'chor' ? colors.coralText : ROLE_STYLE[myRole].text}>
+                  {r.yourSlipIs(myRole)}
+                </T>
+                <T size={14} color={colors.textSoft}>
+                  {myRole === 'chor' ? r.stakeChor(catcherName, game.points[game.catcher]) : r.stakeSafe}
+                </T>
+              </View>
+            ) : null}
+            <T font="bodySemi" size={15} color={colors.textMuted} accessibilityRole="header">
+              {people === 1 ? r.whatToSay(catcherName) : r.sayAs(game.players[me])}
+            </T>
+            <View style={{ gap: 8 }} accessibilityRole="radiogroup">
+              {SAY_OPTIONS.map((line) => {
+                const on = picked === line;
+                return (
+                  <Pressable
+                    key={line}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: on }}
+                    onPress={() => {
+                      setPicked(line);
+                      Haptics.selectionAsync().catch(() => {});
+                    }}
+                    style={[styles.sayOption, on && styles.sayOptionOn]}
+                  >
+                    <T font={on ? 'bodyBold' : 'bodySemi'} size={16}>
+                      {line === 'silent' ? r.saySilent : lineText(r, line, innocent, game.players[otherOf(me)])}
+                    </T>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        ) : humanIsRaja ? (
+          <FootNote icon="eye" text={r.watchRaja} />
+        ) : null}
+      </ScrollView>
+
+      {choosing && me != null && (
+        <Button
+          label={r.sayIt}
+          icon="arrow"
+          disabled={picked == null}
+          onPress={() => {
+            if (picked == null) return;
+            setLines({ ...lines, [me]: picked });
+            setPicked(null);
+            setTurn(turn + 1);
+          }}
+        />
+      )}
     </Screen>
   );
 }
@@ -388,13 +591,59 @@ function FinalPhase({ game, r, lang, onHome }: PhaseProps & { onHome: () => void
 
       <View style={[sharedStyles.row2, { marginTop: 'auto', alignSelf: 'stretch' }]}>
         <Button label={r.home} variant="ghost" height={56} onPress={onHome} style={{ flex: 1 }} />
-        <Button label={r.again} height={56} onPress={() => dispatch({ type: 'start', settings })} style={{ flex: 2 }} />
+        <Button label={r.again} height={56} onPress={() => dispatch({ type: 'start', settings, seats: game.players.map((name, i) => ({ name, bot: game.bot[i] })) })} style={{ flex: 2 }} />
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
+  speech: {
+    alignSelf: 'stretch',
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    borderRadius: 14,
+    borderBottomLeftRadius: 4,
+    backgroundColor: colors.surfaceMuted,
+  },
+  speechInline: {
+    alignSelf: 'flex-start',
+    paddingVertical: 6,
+    paddingHorizontal: 12,
+    borderRadius: 14,
+    borderTopLeftRadius: 4,
+    backgroundColor: colors.surfaceMuted,
+  },
+  thinker: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 14,
+    borderRadius: radius.lg,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderColor: colors.line,
+  },
+  suspectLine: { flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
+  mySlip: {
+    gap: 2,
+    padding: 12,
+    borderRadius: 16,
+    borderWidth: 2,
+    borderStyle: 'dashed',
+    borderColor: colors.lineStrong,
+  },
+  sayOption: {
+    minHeight: 52,
+    justifyContent: 'center',
+    paddingVertical: 8,
+    paddingHorizontal: 14,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.lineStrong,
+    backgroundColor: colors.surface,
+  },
+  sayOptionOn: { borderWidth: 2, borderColor: colors.marigold, backgroundColor: 'rgba(255,182,39,0.14)' },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 8 },
   dot: { width: 40, height: 6, borderRadius: radius.pill },
   top: { flex: 1, justifyContent: 'center', alignItems: 'stretch', paddingVertical: 16 },
@@ -411,7 +660,8 @@ const styles = StyleSheet.create({
   suspects: { flexDirection: 'row', gap: 12 },
   suspect: {
     flex: 1,
-    height: 220,
+    minHeight: 220,
+    paddingVertical: 14,
     borderRadius: 24,
     borderWidth: 1,
     borderColor: colors.lineStrong,
@@ -424,8 +674,8 @@ const styles = StyleSheet.create({
   suspectOn: { borderWidth: 3, borderColor: colors.coral, backgroundColor: 'rgba(255,107,107,0.14)' },
   check: {
     position: 'absolute',
-    top: 12,
-    right: 12,
+    top: -10,
+    right: -6,
     width: 26,
     height: 26,
     borderRadius: radius.pill,

@@ -33,6 +33,9 @@ export default function HowToPlay() {
         <T font="bodySemi" size={15} color={colors.textSoft} style={{ marginTop: 4 }}>
           {t.rulesScoring}
         </T>
+        <T size={15} color={colors.textSoft} style={{ lineHeight: 23 }}>
+          {t.rulesSolo}
+        </T>
         <Pressable
           onPress={() => Linking.openURL(PRIVACY_URL)}
           accessibilityRole="link"

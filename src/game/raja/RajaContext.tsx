@@ -5,7 +5,14 @@ import { usePersistentState } from '@/game/usePersistentState';
 import { rajaStrings, type RajaStrings } from '@/i18n/raja';
 import { DEFAULT_POINTS, rajaReducer, type RajaAction, type RajaSettings, type RajaState } from './engine';
 
-const DEFAULTS: RajaSettings = { players: ['', '', '', ''], points: DEFAULT_POINTS, catcher: 'police', rounds: 10 };
+const DEFAULTS: RajaSettings = {
+  players: ['', '', '', ''],
+  bots: [false, false, false, false],
+  botLevel: 'medium',
+  points: DEFAULT_POINTS,
+  catcher: 'police',
+  rounds: 10,
+};
 
 type Ctx = {
   settings: RajaSettings;

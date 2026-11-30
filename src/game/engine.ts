@@ -1,5 +1,7 @@
 import wordData from '@/data/words.json';
 
+import type { Clue } from './clues';
+
 export type LocalText = { bn: string; en: string };
 export type Category = { id: string; name: LocalText; words: LocalText[] };
 
@@ -11,14 +13,30 @@ export const MAX_PLAYERS = 12;
 export const IMPOSTER_WIN_POINTS = 2;
 export const GROUP_WIN_POINTS = 1;
 
+export type BotLevel = 'easy' | 'medium' | 'hard';
+export const BOT_LEVELS: BotLevel[] = ['easy', 'medium', 'hard'];
+
 export type Settings = {
+  /** Friends' names, for playing together. */
   players: string[];
   imposterCount: 1 | 2;
   categoryIds: string[];
   showHint: boolean;
   timerOn: boolean;
   timerSeconds: number;
+  /** 'solo': one person plus computer players. */
+  mode: 'friends' | 'solo';
+  /** The person's own name when playing solo. */
+  soloName: string;
+  /** Computer players (indexes into BOT_NAMES) for solo play… */
+  soloBots: number[];
+  /** …and any computer players added to a game with friends. */
+  bots: number[];
+  botLevel: BotLevel;
 };
+
+/** One seat at the table: a person or a computer player. */
+export type Seat = { name: string; bot: boolean };
 
 export type Phase = 'pass' | 'clues' | 'vote' | 'result';
 export type Outcome = 'imposter' | 'group';
@@ -31,10 +49,17 @@ export type Round = {
   imposters: number[];
   /** Player indexes in the order they give clues. */
   clueOrder: number[];
+  /** With computer players, clues are given on screen: clues[i] lists player i's clues. */
+  clues: Clue[][];
+  /** How many times the clues go round the table (computer games only). */
+  clueRounds: number;
 };
 
 export type GameState = {
   players: string[];
+  /** bot[i] is true for computer players. */
+  bot: boolean[];
+  botLevel: BotLevel;
   scores: number[];
   showHint: boolean;
   timerSeconds: number | null;
@@ -51,9 +76,11 @@ export type GameState = {
 };
 
 export type GameAction =
-  | { type: 'start'; settings: Settings }
+  | { type: 'start'; settings: Settings; seats: Seat[] }
   | { type: 'nextReveal' }
   | { type: 'nextClue' }
+  /** A clue typed, picked or made up by a computer, for the player whose turn it is. */
+  | { type: 'giveClue'; clue: Clue }
   | { type: 'goVote' }
   | { type: 'vote'; index: number }
   | { type: 'lastChance'; guessedRight: boolean }
@@ -85,12 +112,24 @@ function pickWord(categoryIds: string[], usedWords: string[]) {
   return { pick, usedWords: fresh.length > 0 ? [...usedWords, pick.key] : [pick.key] };
 }
 
+/**
+ * How many times the clues go round the circle. Small groups go twice, big
+ * ones once, so a round stays short. With computer players every clue has to
+ * come from the word's clue list (eight per word), so they only go twice
+ * while the honest players can't run out of fresh clues.
+ */
+export function clueRoundsFor(playerCount: number, imposterCount: number, withBots: boolean): number {
+  if (withBots) return playerCount - imposterCount <= 3 ? 2 : 1;
+  return playerCount <= 6 ? 2 : 1;
+}
+
 function newRound(
   number: number,
   playerCount: number,
   imposterCount: number,
   categoryIds: string[],
   usedWords: string[],
+  withBots: boolean,
 ): { round: Round; usedWords: string[] } {
   const { pick, usedWords: nextUsed } = pickWord(categoryIds, usedWords);
   const indexes = Array.from({ length: playerCount }, (_, i) => i);
@@ -99,7 +138,15 @@ function newRound(
   const first = Math.floor(Math.random() * playerCount);
   const clueOrder = indexes.map((i) => (first + i) % playerCount);
   return {
-    round: { number, categoryId: pick.categoryId, word: pick.word, imposters, clueOrder },
+    round: {
+      number,
+      categoryId: pick.categoryId,
+      word: pick.word,
+      imposters,
+      clueOrder,
+      clues: indexes.map(() => []),
+      clueRounds: clueRoundsFor(playerCount, imposterCount, withBots),
+    },
     usedWords: nextUsed,
   };
 }
@@ -113,17 +160,42 @@ function applyScores(state: GameState, outcome: Outcome): number[] {
   });
 }
 
-export function startGame(settings: Settings): GameState {
+export function hasBots(state: Pick<GameState, 'bot'>) {
+  return state.bot.some(Boolean);
+}
+
+/** The first person (not computer) at or after `from`, or -1. */
+export function nextHuman(state: Pick<GameState, 'bot'>, from: number) {
+  for (let i = from; i < state.bot.length; i++) if (!state.bot[i]) return i;
+  return -1;
+}
+
+export function humanIndexes(state: Pick<GameState, 'bot'>) {
+  return state.bot.flatMap((b, i) => (b ? [] : [i]));
+}
+
+/** Whose turn it is to give a clue. */
+export function currentCluer(state: GameState) {
+  const { clueOrder } = state.round;
+  return clueOrder[state.clueIndex % clueOrder.length];
+}
+
+export function startGame(settings: Settings, seats: Seat[]): GameState {
+  const players = seats.map((s) => s.name.trim());
+  const bot = seats.map((s) => s.bot);
   const { round, usedWords } = newRound(
     1,
-    settings.players.length,
+    players.length,
     settings.imposterCount,
     settings.categoryIds,
     [],
+    bot.some(Boolean),
   );
   return {
-    players: settings.players,
-    scores: settings.players.map(() => 0),
+    players,
+    bot,
+    botLevel: settings.botLevel,
+    scores: players.map(() => 0),
     showHint: settings.showHint,
     timerSeconds: settings.timerOn ? settings.timerSeconds : null,
     imposterCount: settings.imposterCount,
@@ -131,7 +203,7 @@ export function startGame(settings: Settings): GameState {
     usedWords,
     round,
     phase: 'pass',
-    revealIndex: 0,
+    revealIndex: Math.max(0, nextHuman({ bot }, 0)),
     clueIndex: 0,
     votedIndex: null,
     outcome: null,
@@ -139,26 +211,40 @@ export function startGame(settings: Settings): GameState {
 }
 
 export function gameReducer(state: GameState | null, action: GameAction): GameState | null {
-  if (action.type === 'start') return startGame(action.settings);
+  if (action.type === 'start') return startGame(action.settings, action.seats);
   if (!state) return state;
 
   switch (action.type) {
-    case 'nextReveal':
-      if (state.revealIndex + 1 < state.players.length) {
-        return { ...state, revealIndex: state.revealIndex + 1 };
-      }
+    case 'nextReveal': {
+      if (state.phase !== 'pass') return state;
+      // Computer players don't need the phone: skip their turn.
+      const next = nextHuman(state, state.revealIndex + 1);
+      if (next >= 0) return { ...state, revealIndex: next };
       return { ...state, phase: 'clues', clueIndex: 0 };
+    }
 
     case 'nextClue':
+      if (state.phase !== 'clues' || hasBots(state)) return state;
       if (state.clueIndex + 1 < state.players.length) {
         return { ...state, clueIndex: state.clueIndex + 1 };
       }
       return { ...state, phase: 'vote' };
 
+    case 'giveClue': {
+      if (state.phase !== 'clues' || !hasBots(state)) return state;
+      const who = currentCluer(state);
+      const clues = state.round.clues.map((c, i) => (i === who ? [...c, action.clue] : c));
+      const round = { ...state.round, clues };
+      const total = state.players.length * state.round.clueRounds;
+      if (state.clueIndex + 1 < total) return { ...state, round, clueIndex: state.clueIndex + 1 };
+      return { ...state, round, phase: 'vote' };
+    }
+
     case 'goVote':
       return { ...state, phase: 'vote' };
 
     case 'vote': {
+      if (state.phase !== 'vote') return state;
       const caught = state.round.imposters.includes(action.index);
       if (caught) {
         return { ...state, phase: 'result', votedIndex: action.index, outcome: null };
@@ -185,13 +271,14 @@ export function gameReducer(state: GameState | null, action: GameAction): GameSt
         state.imposterCount,
         state.categoryIds,
         state.usedWords,
+        hasBots(state),
       );
       return {
         ...state,
         round,
         usedWords,
         phase: 'pass',
-        revealIndex: 0,
+        revealIndex: Math.max(0, nextHuman(state, 0)),
         clueIndex: 0,
         votedIndex: null,
         outcome: null,
@@ -200,13 +287,17 @@ export function gameReducer(state: GameState | null, action: GameAction): GameSt
   }
 }
 
-/** Returns an error key from the strings table, or null when the settings can start a game. */
+/** Returns an error key from the strings table, or null when the seats and settings can start a game. */
 export function validateSettings(
   s: Settings,
-): 'errMinPlayers' | 'errMaxPlayers' | 'errTwoImposters' | 'errNoCategory' | null {
-  if (s.players.length < MIN_PLAYERS) return 'errMinPlayers';
-  if (s.players.length > MAX_PLAYERS) return 'errMaxPlayers';
-  if (s.imposterCount === 2 && s.players.length < 5) return 'errTwoImposters';
+  seats: Seat[],
+): 'errMinPlayers' | 'errMaxPlayers' | 'errTwoImposters' | 'errNoCategory' | 'errNoHuman' | 'errDuplicate' | null {
+  if (!seats.some((p) => !p.bot)) return 'errNoHuman';
+  if (seats.length < MIN_PLAYERS) return 'errMinPlayers';
+  if (seats.length > MAX_PLAYERS) return 'errMaxPlayers';
+  const names = seats.map((p) => p.name.trim().toLowerCase());
+  if (new Set(names).size !== names.length) return 'errDuplicate';
+  if (s.imposterCount === 2 && seats.length < 5) return 'errTwoImposters';
   if (s.categoryIds.length === 0) return 'errNoCategory';
   return null;
 }

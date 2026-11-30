@@ -26,6 +26,11 @@ const DEFAULT_SETTINGS: StoredSettings = {
   showHint: true,
   timerOn: true,
   timerSeconds: 30,
+  mode: 'friends',
+  soloName: '',
+  soloBots: [0, 1, 2],
+  bots: [],
+  botLevel: 'medium',
 };
 
 type GameContextValue = {
