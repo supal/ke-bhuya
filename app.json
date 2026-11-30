@@ -3,7 +3,7 @@
     "name": "কে ভুয়া?",
     "slug": "ke-bhuya",
     "scheme": "kebhuya",
-    "version": "1.2.0",
+    "version": "1.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
@@ -24,10 +24,7 @@
       "predictiveBackGestureEnabled": false,
       "permissions": [],
       "blockedPermissions": [
-        "com.google.android.gms.permission.AD_ID",
-        "android.permission.RECORD_AUDIO",
-        "android.permission.FOREGROUND_SERVICE",
-        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+        "com.google.android.gms.permission.AD_ID"
       ]
     },
     "web": {
@@ -43,15 +40,6 @@
           "imageWidth": 160,
           "resizeMode": "contain",
           "backgroundColor": "#15132B"
-        }
-      ],
-      [
-        "expo-audio",
-        {
-          "microphonePermission": false,
-          "recordAudioAndroid": false,
-          "enableBackgroundPlayback": false,
-          "enableBackgroundRecording": false
         }
       ]
     ],

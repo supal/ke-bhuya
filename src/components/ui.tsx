@@ -32,9 +32,9 @@ export function T({
   );
 }
 
-export function Screen({ children, style, bg }: { children: ReactNode; style?: StyleProp<ViewStyle>; bg?: string }) {
+export function Screen({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
-    <SafeAreaView style={[styles.safe, bg ? { backgroundColor: bg } : null]} edges={['top', 'bottom']}>
+    <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
       <View style={[styles.screen, style]}>{children}</View>
     </SafeAreaView>
   );

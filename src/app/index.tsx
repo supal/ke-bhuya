@@ -6,7 +6,6 @@ import { Screen, SectionTitle, T } from '@/components/ui';
 import { ROLE_STYLE } from '@/components/roles';
 import { useGame } from '@/game/GameContext';
 import { charadesStrings } from '@/i18n/charades';
-import { mafiaStrings } from '@/i18n/mafia';
 import { rajaStrings } from '@/i18n/raja';
 import type { Lang } from '@/i18n/strings';
 import { colors, radius } from '@/theme';
@@ -16,7 +15,6 @@ export default function Home() {
   const { t, lang, updateSettings } = useGame();
   const r = rajaStrings[lang];
   const c = charadesStrings[lang];
-  const ma = mafiaStrings[lang];
 
   return (
     <Screen>
@@ -61,14 +59,6 @@ export default function Home() {
             desc={c.desc}
             meta={c.meta}
             onPress={() => router.push('/charades/setup')}
-          />
-          <GameCard
-            icon="hat"
-            color={colors.coral}
-            title={ma.title}
-            desc={ma.desc}
-            meta={ma.meta}
-            onPress={() => router.push('/mafia/setup')}
           />
         </View>
 
