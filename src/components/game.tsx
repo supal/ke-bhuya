@@ -92,10 +92,10 @@ export function HoldButton({
       style={[
         styles.holdButton,
         { width: size, height: size },
-        holding && { backgroundColor: 'rgba(255,182,39,0.28)' },
+        holding && { backgroundColor: 'rgba(109,74,255,0.22)' },
       ]}
     >
-      <Icon name="fingerprint" size={Math.round(size * 0.29)} color={colors.marigold} strokeWidth={1.6} />
+      <Icon name="fingerprint" size={Math.round(size * 0.29)} color={colors.accent} strokeWidth={1.6} />
       <T font="displayBold" size={19}>
         {label}
       </T>
@@ -283,9 +283,10 @@ export function parseDigits(text: string): number {
 
 export const sharedStyles = StyleSheet.create({
   list: {
-    borderRadius: 16,
+    borderRadius: 18,
     backgroundColor: colors.surface,
     borderWidth: 1,
+    borderBottomWidth: 4,
     borderColor: colors.line,
   },
   listRow: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 46, paddingHorizontal: 16 },
@@ -296,6 +297,7 @@ export const sharedStyles = StyleSheet.create({
     borderRadius: radius.lg,
     backgroundColor: colors.surface,
     borderWidth: 1,
+    borderBottomWidth: 4,
     borderColor: colors.line,
     padding: 16,
     gap: 12,
@@ -308,8 +310,8 @@ const styles = StyleSheet.create({
   holdButton: {
     borderRadius: radius.pill,
     borderWidth: 3,
-    borderColor: colors.marigold,
-    backgroundColor: 'rgba(255,182,39,0.12)',
+    borderColor: colors.accent,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 2,

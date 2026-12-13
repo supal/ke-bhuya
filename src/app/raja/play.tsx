@@ -103,7 +103,7 @@ function DealPhase({ game, r, lang, onQuit }: PhaseProps) {
           </RevealCard>
         ) : solo ? (
           <View style={{ alignItems: 'center', gap: 4 }}>
-            <T font="display" size={52} color={colors.marigold} style={[sharedStyles.center, { lineHeight: 64 }]}>
+            <T font="display" size={52} color={colors.accent} style={[sharedStyles.center, { lineHeight: 64 }]}>
               {r.soloSlip}
             </T>
             <T size={16} color={colors.textSoft} style={sharedStyles.center}>
@@ -115,7 +115,7 @@ function DealPhase({ game, r, lang, onQuit }: PhaseProps) {
             <T size={18} color={colors.textMuted}>
               {t.passTo}
             </T>
-            <T font="display" size={60} color={colors.marigold} style={[sharedStyles.center, { lineHeight: 74 }]} numberOfLines={1} adjustsFontSizeToFit>
+            <T font="display" size={60} color={colors.accent} style={[sharedStyles.center, { lineHeight: 74 }]} numberOfLines={1} adjustsFontSizeToFit>
               {name}
             </T>
             <T size={16} color={colors.textSoft} style={sharedStyles.center}>
@@ -257,7 +257,7 @@ function ShowdownPhase({ game, r, onQuit }: PhaseProps) {
         </View>
 
         {anyBotSuspect && game.botLevel === 'easy' && (
-          <T size={14} color="#B9C9FF" style={sharedStyles.center}>
+          <T size={14} color={colors.mintText} style={sharedStyles.center}>
             {r.easyTell}
           </T>
         )}
@@ -515,13 +515,13 @@ function Scoreboard({ game, lang }: { game: RajaState; lang: Lang }) {
     <View style={sharedStyles.list}>
       {rows.map((row, k) => (
         <View key={row.name} style={[sharedStyles.listRow, k < rows.length - 1 && sharedStyles.divider]}>
-          <T font="bodyBold" size={15} color={k === 0 ? colors.marigold : colors.textMuted} style={{ width: 20 }}>
+          <T font="bodyBold" size={15} color={k === 0 ? colors.accent : colors.textMuted} style={{ width: 20 }}>
             {num(k + 1, lang)}
           </T>
           <T font={k === 0 ? 'bodySemi' : 'body'} size={16} style={{ flex: 1 }}>
             {row.name}
           </T>
-          <T font="display" size={19} color={k === 0 ? colors.marigold : colors.text}>
+          <T font="display" size={19} color={k === 0 ? colors.accent : colors.text}>
             {num(row.score, lang)}
           </T>
         </View>
@@ -549,8 +549,8 @@ function FinalPhase({ game, r, lang, onHome }: PhaseProps & { onHome: () => void
       <T font="bodySemi" size={15} color={colors.textMuted}>
         {r.roundsDone(game.totalRounds)}
       </T>
-      <Icon name="crown" size={92} color={colors.marigold} strokeWidth={1.5} />
-      <T font="display" size={44} color={colors.marigold} style={[sharedStyles.center, { lineHeight: 56 }]} accessibilityRole="header">
+      <Icon name="crown" size={92} color={colors.gold} strokeWidth={1.5} />
+      <T font="display" size={44} color={colors.accent} style={[sharedStyles.center, { lineHeight: 56 }]} accessibilityRole="header">
         {tied.length > 1 ? r.tie : r.winner(top.name)}
       </T>
       <T size={17} color={colors.textSoft} style={sharedStyles.center}>
@@ -562,10 +562,10 @@ function FinalPhase({ game, r, lang, onHome }: PhaseProps & { onHome: () => void
           const first = k === 1;
           return (
             <View key={row.name} style={{ flex: 1, alignItems: 'center', gap: 6 }}>
-              <T font={first ? 'bodyBold' : 'bodySemi'} size={first ? 17 : 16} color={first ? colors.marigold : colors.text} numberOfLines={1}>
+              <T font={first ? 'bodyBold' : 'bodySemi'} size={first ? 17 : 16} color={first ? colors.accent : colors.text} numberOfLines={1}>
                 {row.name}
               </T>
-              <T font="displayBold" size={first ? 20 : 18} color={first ? colors.marigold : colors.textSoft}>
+              <T font="displayBold" size={first ? 20 : 18} color={first ? colors.accent : colors.textSoft}>
                 {num(row.score, lang)}
               </T>
               <View style={[styles.step, { height: heights[k] }, first ? { backgroundColor: colors.marigold, borderWidth: 0 } : null]}>
@@ -643,7 +643,7 @@ const styles = StyleSheet.create({
     borderColor: colors.lineStrong,
     backgroundColor: colors.surface,
   },
-  sayOptionOn: { borderWidth: 2, borderColor: colors.marigold, backgroundColor: 'rgba(255,182,39,0.14)' },
+  sayOptionOn: { borderWidth: 2, borderColor: colors.accent, backgroundColor: colors.accentSoft },
   dots: { flexDirection: 'row', justifyContent: 'center', gap: 8, marginTop: 8 },
   dot: { width: 40, height: 6, borderRadius: radius.pill },
   top: { flex: 1, justifyContent: 'center', alignItems: 'stretch', paddingVertical: 16 },

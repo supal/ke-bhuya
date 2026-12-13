@@ -144,7 +144,7 @@ function PassPhase({ game, t, lang, onQuit }: PhaseProps) {
             <T
               font="display"
               size={52}
-              color={colors.marigold}
+              color={colors.accent}
               style={[styles.center, { lineHeight: 64 }]}
               numberOfLines={1}
               adjustsFontSizeToFit
@@ -163,7 +163,7 @@ function PassPhase({ game, t, lang, onQuit }: PhaseProps) {
             <T
               font="display"
               size={60}
-              color={colors.marigold}
+              color={colors.accent}
               style={[styles.center, { lineHeight: 74 }]}
               numberOfLines={1}
               adjustsFontSizeToFit
@@ -235,7 +235,7 @@ function CluesPhase({ game, t, lang, onQuit }: PhaseProps) {
         <T size={16} color={colors.textMuted}>
           {t.nowGives}
         </T>
-        <T font="display" size={46} color={colors.marigold} style={{ lineHeight: 58 }} numberOfLines={1} adjustsFontSizeToFit>
+        <T font="display" size={46} color={colors.accent} style={{ lineHeight: 58 }} numberOfLines={1} adjustsFontSizeToFit>
           {game.players[current]}
         </T>
         <T size={15} color={colors.textSoft}>
@@ -253,7 +253,7 @@ function CluesPhase({ game, t, lang, onQuit }: PhaseProps) {
               style={[
                 styles.orderRow,
                 i < game.players.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.line },
-                now && { backgroundColor: 'rgba(255,182,39,0.12)' },
+                now && { backgroundColor: colors.accentSoft },
               ]}
               accessible
               accessibilityLabel={`${game.players[p]}${done ? `, ${t.done}` : now ? `, ${t.speaking}` : ''}`}
@@ -262,7 +262,7 @@ function CluesPhase({ game, t, lang, onQuit }: PhaseProps) {
                 {done ? (
                   <Icon name="check" size={20} color={colors.mint} strokeWidth={2.6} />
                 ) : now ? (
-                  <Icon name="play" size={20} color={colors.marigold} />
+                  <Icon name="play" size={20} color={colors.accent} />
                 ) : (
                   <T size={15} color={colors.textMuted}>
                     {num(i + 1, lang)}
@@ -423,7 +423,7 @@ function ResultPhase({ game, t, lang, onQuit, onEnd }: PhaseProps & { onEnd: () 
           <BotLastChance game={game} t={t} lang={lang} />
         ) : pending ? (
           <View style={styles.panel}>
-            <T font="displayBold" size={20} color={colors.marigold}>
+            <T font="displayBold" size={20} color={colors.accent}>
               {t.lastChance}
             </T>
             <T size={15} color={colors.textSoft}>
@@ -477,13 +477,13 @@ function ResultPhase({ game, t, lang, onQuit, onEnd }: PhaseProps & { onEnd: () 
                   rank < ranking.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.line },
                 ]}
               >
-                <T font="bodyBold" size={15} color={rank === 0 ? colors.marigold : colors.textMuted} style={{ width: 22 }}>
+                <T font="bodyBold" size={15} color={rank === 0 ? colors.accent : colors.textMuted} style={{ width: 22 }}>
                   {num(rank + 1, lang)}
                 </T>
                 <T font={rank === 0 ? 'bodySemi' : 'body'} size={16} style={{ flex: 1 }}>
                   {r.name}
                 </T>
-                <T font="display" size={20} color={rank === 0 ? colors.marigold : colors.text}>
+                <T font="display" size={20} color={rank === 0 ? colors.accent : colors.text}>
                   {num(r.score, lang)}
                 </T>
               </View>

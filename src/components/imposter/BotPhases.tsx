@@ -65,7 +65,7 @@ function SecretCard({ game, t, lang, player, toggle }: { game: GameState; t: Str
           {imposter ? t.youAreImposterShort : t.yourSecretWord}
         </T>
         {shown ? (
-          <T font="display" size={24} color={imposter ? colors.coralText : colors.marigold} style={{ lineHeight: 32 }} numberOfLines={1}>
+          <T font="display" size={24} color={imposter ? colors.coralText : colors.accent} style={{ lineHeight: 32 }} numberOfLines={1}>
             {imposter ? (game.showHint ? t.categoryLabel(topicName(game, lang)) : '?') : game.round.word[lang]}
           </T>
         ) : (
@@ -182,7 +182,7 @@ function HumanCluePanel({ game, who, solo, t, lang }: { game: GameState; who: nu
   if (!handedOver) {
     return (
       <View style={styles.panel}>
-        <T font="display" size={26} color={colors.marigold} style={{ lineHeight: 34 }}>
+        <T font="display" size={26} color={colors.accent} style={{ lineHeight: 34 }}>
           {t.giveTo(name)}
         </T>
         <T size={14} color={colors.textMuted}>
@@ -340,7 +340,7 @@ export function BotVotePhase({ game, t, lang, onQuit }: PhaseProps) {
         <TopBar label="" onQuit={onQuit} />
         <View style={styles.handover}>
           <Icon name="eyeOff" size={56} color={colors.textMuted} strokeWidth={1.6} />
-          <T font="display" size={36} color={colors.marigold} style={{ lineHeight: 46, textAlign: 'center' }}>
+          <T font="display" size={36} color={colors.accent} style={{ lineHeight: 46, textAlign: 'center' }}>
             {t.giveTo(game.players[voter])}
           </T>
           <T size={16} color={colors.textSoft}>
@@ -389,7 +389,7 @@ export function BotVotePhase({ game, t, lang, onQuit }: PhaseProps) {
                 <T font={on ? 'bodyBold' : 'bodySemi'} size={17} numberOfLines={1}>
                   {self ? `${game.players[i]} (${t.you})` : game.players[i]}
                 </T>
-                <T size={14} color={on ? '#FFB3B3' : colors.textMuted} numberOfLines={2}>
+                <T size={14} color={on ? colors.coralText : colors.textMuted} numberOfLines={2}>
                   {clueLine(i)}
                 </T>
               </View>
@@ -413,7 +413,7 @@ export function BotVotePhase({ game, t, lang, onQuit }: PhaseProps) {
       {result ? (
         <>
           <View style={styles.infoNote}>
-            <Icon name="robot" size={20} color="#9DB4FF" />
+            <Icon name="robot" size={20} color={colors.mintText} />
             <T size={14} color={colors.textSoft} style={{ flex: 1, lineHeight: 20 }}>
               {result.tie ? t.tieVotes(game.players[result.accused]) : t.votesIn(game.players[result.accused])}
             </T>
@@ -467,7 +467,7 @@ function ComputerGuess({ game, t, lang, who }: { game: GameState; t: Strings; la
 
   return (
     <View style={styles.guessPanel}>
-      <T font="displayBold" size={20} color={colors.marigold}>
+      <T font="displayBold" size={20} color={colors.accent}>
         {t.lastChance}
       </T>
       <View style={[styles.feedRow, { alignItems: 'center' }]}>
@@ -500,7 +500,7 @@ function PersonGuess({ game, t, lang, who }: { game: GameState; t: Strings; lang
 
   return (
     <View style={styles.guessPanel}>
-      <T font="displayBold" size={20} color={colors.marigold}>
+      <T font="displayBold" size={20} color={colors.accent}>
         {t.lastChance}
       </T>
       <T size={15} color={colors.textSoft}>
@@ -597,8 +597,8 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: radius.lg,
     borderWidth: 2,
-    borderColor: colors.marigold,
-    backgroundColor: 'rgba(255,182,39,0.10)',
+    borderColor: colors.accent,
+    backgroundColor: colors.accentSoft,
   },
   choiceGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   choice: {
@@ -658,9 +658,9 @@ const styles = StyleSheet.create({
     padding: 12,
     marginVertical: 10,
     borderRadius: radius.sm,
-    backgroundColor: 'rgba(124,156,255,0.10)',
+    backgroundColor: colors.tealSoft,
     borderWidth: 1,
-    borderColor: 'rgba(124,156,255,0.35)',
+    borderColor: '#9FE3DA',
   },
   guessPanel: {
     borderRadius: radius.lg,

@@ -127,7 +127,7 @@ export default function Setup() {
                 placeholderTextColor={colors.textMuted}
                 accessibilityLabel={t.yourName}
                 maxLength={20}
-                style={styles.input}
+                style={[styles.input, styles.soloInput]}
               />
             ) : null}
 
@@ -203,15 +203,15 @@ export default function Setup() {
               onPress={addBot}
               style={({ pressed }) => [styles.addBot, pressed && { opacity: 0.8 }]}
             >
-              <Icon name="robot" size={22} color="#B9C9FF" />
-              <T font="bodySemi" size={16} color="#B9C9FF">
+              <Icon name="robot" size={22} color={colors.mintText} />
+              <T font="bodySemi" size={16} color={colors.mintText}>
                 {t.addComputer}
               </T>
             </Pressable>
 
             {botIds.length > 0 && (
               <View style={styles.note}>
-                <Icon name="help" size={18} color={colors.mint} />
+                <Icon name="help" size={18} color={colors.mintText} />
                 <T size={14} color={colors.textSoft} style={{ flex: 1, lineHeight: 21 }}>
                   {humanNames.length === 1 ? t.soloNote : t.mixedNote}
                 </T>
@@ -229,7 +229,7 @@ export default function Setup() {
                     label={t.botLevel[lv]}
                     selected={botLevel === lv}
                     onPress={() => updateSettings({ botLevel: lv })}
-                    style={[{ flex: 1 }, botLevel === lv && { backgroundColor: '#7C9CFF', borderColor: '#7C9CFF' }]}
+                    style={[{ flex: 1 }, botLevel === lv && { backgroundColor: colors.teal, borderColor: colors.teal }]}
                   />
                 ))}
               </View>
@@ -366,13 +366,13 @@ const styles = StyleSheet.create({
     borderColor: colors.lineStrong,
   },
   chipRemove: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
-  botChip: { paddingLeft: 6, gap: 8, backgroundColor: 'rgba(124,156,255,0.12)', borderColor: '#5A6BB8' },
+  botChip: { paddingLeft: 6, gap: 8, backgroundColor: colors.tealSoft, borderColor: '#9FE3DA' },
   addBot: {
     height: 48,
     borderRadius: radius.sm,
     borderWidth: 2,
     borderStyle: 'dashed',
-    borderColor: '#7C9CFF',
+    borderColor: colors.teal,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -384,11 +384,12 @@ const styles = StyleSheet.create({
     alignItems: 'flex-start',
     padding: 12,
     borderRadius: radius.sm,
-    backgroundColor: 'rgba(61,220,151,0.10)',
+    backgroundColor: colors.tealSoft,
     borderWidth: 1,
-    borderColor: 'rgba(61,220,151,0.35)',
+    borderColor: '#9FE3DA',
   },
   addRow: { flexDirection: 'row', gap: 8 },
+  soloInput: { flex: undefined, flexGrow: 0, flexShrink: 0, flexBasis: 'auto', alignSelf: 'stretch' },
   input: {
     flex: 1,
     height: 48,

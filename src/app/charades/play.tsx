@@ -102,7 +102,7 @@ function HandoverPhase({ game, c, onQuit }: PhaseProps) {
         <T size={18} color={colors.textMuted}>
           {c.actor}
         </T>
-        <T font="display" size={56} color={colors.marigold} style={[sharedStyles.center, { lineHeight: 70 }]} numberOfLines={1} adjustsFontSizeToFit>
+        <T font="display" size={56} color={colors.accent} style={[sharedStyles.center, { lineHeight: 70 }]} numberOfLines={1} adjustsFontSizeToFit>
           {actor ?? c.anyActor}
         </T>
         <T font="bodySemi" size={17} style={sharedStyles.center}>
@@ -131,7 +131,7 @@ function CardPhase({ game, c, lang, onQuit }: PhaseProps) {
         <T size={15} color={colors.textMuted} style={{ marginTop: 6 }}>
           {c.actor}
         </T>
-        <T font="display" size={34} color={colors.marigold} style={{ lineHeight: 44 }} numberOfLines={1}>
+        <T font="display" size={34} color={colors.accent} style={{ lineHeight: 44 }} numberOfLines={1}>
           {actor ?? c.anyActor}
         </T>
       </View>
@@ -232,7 +232,7 @@ function ActingPhase({ game, c, lang, onQuit }: PhaseProps) {
           accessibilityLabel={c.peek}
           onPressIn={() => setPeeking(true)}
           onPressOut={() => setPeeking(false)}
-          style={[styles.peek, peeking && { borderColor: colors.marigold }]}
+          style={[styles.peek, peeking && { borderColor: colors.accent }]}
         >
           <Icon name="eye" size={18} color={colors.textSoft} />
           <T font="bodySemi" size={15} color={colors.textSoft}>
@@ -378,8 +378,8 @@ function FinalPhase({ game, c, lang, onHome }: PhaseProps & { onHome: () => void
         <T font="bodySemi" size={15} color={colors.textMuted}>
           {c.gamesDone}
         </T>
-        <Icon name="crown" size={88} color={winners.length > 1 ? colors.marigold : winnerColor} strokeWidth={1.5} />
-        <T font="display" size={42} color={colors.marigold} style={[sharedStyles.center, { lineHeight: 54 }]} accessibilityRole="header">
+        <Icon name="crown" size={88} color={winners.length > 1 ? colors.gold : winnerColor} strokeWidth={1.5} />
+        <T font="display" size={42} color={colors.accent} style={[sharedStyles.center, { lineHeight: 54 }]} accessibilityRole="header">
           {winners.length > 1 ? c.tie : c.winner(winners[0].name)}
         </T>
         <T size={17} color={colors.textSoft} style={sharedStyles.center}>

@@ -9,7 +9,7 @@ export const CHARADES_CATEGORIES: Category[] = [
     .filter((c): c is Category => !!c),
 ];
 
-export const TEAM_COLORS = ['#FFB627', '#7C9CFF', '#3DDC97', '#E59CFF'];
+export const TEAM_COLORS = ['#6D4AFF', '#E04B37', '#0E8A7C', '#B07A00'];
 export const MIN_TEAMS = 2;
 export const MAX_TEAMS = 4;
 export const SECONDS_OPTIONS = [60, 90, 120];

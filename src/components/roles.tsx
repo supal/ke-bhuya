@@ -6,9 +6,9 @@ import { Icon, type IconName } from './Icon';
 
 /** Colour, softer text colour and icon for each Raja-Mantri-Chor-Police slip. */
 export const ROLE_STYLE: Record<Role, { color: string; text: string; icon: IconName }> = {
-  raja: { color: colors.marigold, text: '#FFD27A', icon: 'crown' },
-  mantri: { color: '#7C9CFF', text: '#9DB4FF', icon: 'quill' },
-  police: { color: colors.mint, text: '#8AF0C2', icon: 'shield' },
+  raja: { color: colors.marigold, text: colors.gold, icon: 'crown' },
+  mantri: { color: colors.blue, text: '#2F6FB0', icon: 'quill' },
+  police: { color: colors.mint, text: colors.mintText, icon: 'shield' },
   chor: { color: colors.coral, text: colors.coralText, icon: 'mask' },
 };
 

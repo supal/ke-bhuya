@@ -14,7 +14,7 @@ export default function HowToPlay() {
 
   return (
     <Screen>
-      <T font="display" size={32} color={colors.marigold} style={{ lineHeight: 44, marginBottom: 12 }} accessibilityRole="header">
+      <T font="display" size={32} color={colors.accent} style={{ lineHeight: 44, marginBottom: 12 }} accessibilityRole="header">
         {t.rulesTitle}
       </T>
       <ScrollView contentContainerStyle={{ gap: 12, paddingBottom: 16 }}>

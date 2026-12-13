@@ -63,7 +63,7 @@ export default function RootLayout() {
       <GameProvider>
         <RajaProvider>
           <CharadesProvider>
-            <StatusBar style="light" />
+            <StatusBar style="dark" />
             <RootStack />
           </CharadesProvider>
         </RajaProvider>

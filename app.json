@@ -3,11 +3,11 @@
     "name": "কে ভুয়া?",
     "slug": "ke-bhuya",
     "scheme": "kebhuya",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "dark",
-    "backgroundColor": "#15132B",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F6F4FF",
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.supal.kebhuya"
@@ -16,7 +16,7 @@
       "package": "com.supal.kebhuya",
       "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#15132B",
+        "backgroundColor": "#6D4AFF",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -37,9 +37,9 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "imageWidth": 160,
+          "imageWidth": 180,
           "resizeMode": "contain",
-          "backgroundColor": "#15132B"
+          "backgroundColor": "#F6F4FF"
         }
       ],
       "./plugins/withTextAdvanceWidth"

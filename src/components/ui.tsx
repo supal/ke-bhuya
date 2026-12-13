@@ -42,12 +42,39 @@ export function Screen({ children, style }: { children: ReactNode; style?: Style
 
 type ButtonVariant = 'primary' | 'danger' | 'outline' | 'outlineDanger' | 'ghost';
 
-const variantStyles: Record<ButtonVariant, { box: ViewStyle; text: string }> = {
-  primary: { box: { backgroundColor: colors.marigold }, text: colors.ink },
-  danger: { box: { backgroundColor: colors.coral }, text: colors.ink },
-  outline: { box: { borderWidth: 2, borderColor: colors.marigold }, text: colors.marigold },
-  outlineDanger: { box: { borderWidth: 2, borderColor: colors.coral }, text: colors.coralText },
-  ghost: { box: { borderWidth: 1, borderColor: colors.lineStrong }, text: colors.text },
+/**
+ * Fill, label colour and the colour of the arrow inside its white circle.
+ * Buttons are rounded pills; the main ones carry their icon in a white circle
+ * on the right, so the label reads first and the arrow says "go".
+ */
+const variantStyles: Record<ButtonVariant, { box: ViewStyle; text: string; circle?: string }> = {
+  primary: {
+    box: {
+      backgroundColor: colors.accent,
+      shadowColor: colors.accent,
+      shadowOpacity: 0.3,
+      shadowRadius: 12,
+      shadowOffset: { width: 0, height: 6 },
+      elevation: 5,
+    },
+    text: colors.onAccent,
+    circle: colors.accent,
+  },
+  danger: {
+    box: {
+      backgroundColor: colors.coral,
+      shadowColor: colors.coral,
+      shadowOpacity: 0.3,
+      shadowRadius: 12,
+      shadowOffset: { width: 0, height: 6 },
+      elevation: 5,
+    },
+    text: colors.ink,
+    circle: colors.coralText,
+  },
+  outline: { box: { borderWidth: 2, borderColor: colors.accent, backgroundColor: colors.surface }, text: colors.accentDark },
+  outlineDanger: { box: { borderWidth: 2, borderColor: colors.coral, backgroundColor: colors.surface }, text: colors.coralText },
+  ghost: { box: { backgroundColor: colors.accentSoft }, text: colors.accentDark },
 };
 
 export function Button({
@@ -70,6 +97,8 @@ export function Button({
   accessibilityLabel?: string;
 }) {
   const v = variantStyles[variant];
+  const circled = Boolean(icon && v.circle);
+  const dot = Math.round(height * 0.74);
   return (
     <Pressable
       accessibilityRole="button"
@@ -80,16 +109,29 @@ export function Button({
       style={({ pressed }) => [
         styles.button,
         { height },
+        circled && { justifyContent: 'space-between', paddingLeft: 26, paddingRight: Math.round((height - dot) / 2) },
         v.box,
-        disabled && { opacity: 0.4 },
-        pressed && { opacity: 0.75 },
+        disabled && { opacity: 0.4, elevation: 0, shadowOpacity: 0 },
+        pressed && { opacity: 0.85, transform: [{ scale: 0.98 }] },
         style,
       ]}
     >
-      <T font={variant === 'ghost' ? 'bodySemi' : 'display'} size={variant === 'ghost' ? 16 : 20} color={v.text}>
+      <T
+        font={variant === 'ghost' ? 'bodyBold' : 'display'}
+        size={variant === 'ghost' ? 17 : label.length > 20 ? 17 : 20}
+        color={v.text}
+        style={circled ? { flexShrink: 1 } : undefined}
+        numberOfLines={2}
+      >
         {label}
       </T>
-      {icon ? <Icon name={icon} size={20} color={v.text} strokeWidth={2.4} /> : null}
+      {icon && circled ? (
+        <View style={[styles.circle, { width: dot, height: dot }]}>
+          <Icon name={icon} size={Math.round(dot * 0.46)} color={v.circle ?? v.text} strokeWidth={2.6} />
+        </View>
+      ) : icon ? (
+        <Icon name={icon} size={20} color={v.text} strokeWidth={2.4} />
+      ) : null}
     </Pressable>
   );
 }
@@ -136,8 +178,9 @@ export function Choice({
 }) {
   const selectedBox: ViewStyle =
     tone === 'marigold'
-      ? { backgroundColor: colors.marigold, borderColor: colors.marigold }
+      ? { backgroundColor: colors.marigold, borderColor: '#E0A400', borderBottomWidth: 3 }
       : { backgroundColor: 'rgba(255,107,107,0.14)', borderColor: colors.coral, borderWidth: 2 };
+  // Selected tiles get a yellow fill with a darker bottom edge, like a pressed-in key.
   return (
     <Pressable
       accessibilityRole="button"
@@ -170,7 +213,7 @@ const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: colors.bg },
   screen: { flex: 1, paddingHorizontal: 20, paddingTop: 16, paddingBottom: 16 },
   button: {
-    borderRadius: radius.md,
+    borderRadius: radius.pill,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -178,18 +221,23 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
   },
   iconButton: {
-    width: 44,
-    height: 44,
-    borderRadius: radius.pill,
+    width: 46,
+    height: 46,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: colors.surfaceRaised,
+    backgroundColor: colors.surface,
+    borderWidth: 1,
+    borderBottomWidth: 3,
+    borderColor: colors.line,
   },
+  circle: { borderRadius: radius.pill, backgroundColor: '#FFFFFF', alignItems: 'center', justifyContent: 'center' },
   choice: {
     height: 48,
     borderRadius: radius.sm,
     borderWidth: 1,
-    borderColor: colors.lineStrong,
+    borderBottomWidth: 3,
+    borderColor: colors.line,
     backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',

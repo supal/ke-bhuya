@@ -109,9 +109,9 @@ export default function RajaSetup() {
                     accessibilityLabel={seat.bot ? r.makeHuman(i + 1) : r.makeBot(i + 1)}
                     onPress={() => setBots(bots.map((b, j) => (j === i ? !b : b)))}
                     hitSlop={4}
-                    style={[styles.seatToggle, seat.bot && { backgroundColor: '#7C9CFF' }]}
+                    style={[styles.seatToggle, seat.bot && { backgroundColor: colors.teal }]}
                   >
-                    <Icon name={seat.bot ? 'person' : 'robot'} size={20} color={seat.bot ? colors.ink : '#B9C9FF'} />
+                    <Icon name={seat.bot ? 'person' : 'robot'} size={20} color={seat.bot ? colors.ink : colors.mintText} />
                   </Pressable>
                 </View>
               ))}
@@ -133,7 +133,7 @@ export default function RajaSetup() {
                     label={t.botLevel[lv]}
                     selected={botLevel === lv}
                     onPress={() => updateSettings({ botLevel: lv })}
-                    style={[{ flex: 1 }, botLevel === lv && { backgroundColor: '#7C9CFF', borderColor: '#7C9CFF' }]}
+                    style={[{ flex: 1 }, botLevel === lv && { backgroundColor: colors.teal, borderColor: colors.teal }]}
                   />
                 ))}
               </View>
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
     borderColor: colors.lineStrong,
     backgroundColor: colors.surface,
   },
-  seatBot: { backgroundColor: 'rgba(124,156,255,0.12)', borderColor: '#5A6BB8', paddingLeft: 10 },
+  seatBot: { backgroundColor: colors.tealSoft, borderColor: '#9FE3DA', paddingLeft: 10 },
   seatToggle: {
     width: 40,
     height: 40,
