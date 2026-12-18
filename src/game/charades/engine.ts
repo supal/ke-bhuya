@@ -1,5 +1,5 @@
 import charadesData from '@/data/charades.json';
-import { CATEGORIES as IMPOSTER_CATEGORIES, type Category, type LocalText } from '@/game/engine';
+import { CATEGORIES as IMPOSTER_CATEGORIES, type Category, type LocalText, type WordLang } from '@/game/engine';
 
 /** Charades topics: its own (proverbs, actions, animals) plus some Imposter word lists. */
 export const CHARADES_CATEGORIES: Category[] = [
@@ -37,6 +37,8 @@ export type CharadesState = {
   turnsPerTeam: number;
   categoryIds: string[];
   used: string[];
+  /** The language of the prompts, fixed when the game starts. */
+  lang: WordLang;
   /** 0-based count of turns played so far; the team is turn % teams. */
   turn: number;
   prompt: Prompt;
@@ -47,7 +49,7 @@ export type CharadesState = {
 };
 
 export type CharadesAction =
-  | { type: 'start'; settings: CharadesSettings }
+  | { type: 'start'; settings: CharadesSettings; lang?: WordLang }
   | { type: 'showCard' }
   | { type: 'swap' }
   | { type: 'startActing' }
@@ -58,10 +60,11 @@ export function categoryById(id: string) {
   return CHARADES_CATEGORIES.find((c) => c.id === id);
 }
 
-function pickPrompt(categoryIds: string[], used: string[]): { prompt: Prompt; used: string[] } {
+function pickPrompt(categoryIds: string[], used: string[], lang: WordLang): { prompt: Prompt; used: string[] } {
   const pool = categoryIds.flatMap((cid) => {
     const cat = categoryById(cid);
-    return cat ? cat.words.map((text, i) => ({ key: `${cid}:${i}`, categoryId: cid, text })) : [];
+    // English games use their own list; the text is the same in both fields.
+    return cat ? cat.words[lang].map((w, i) => ({ key: `${lang}:${cid}:${i}`, categoryId: cid, text: { bn: w, en: w } })) : [];
   });
   if (pool.length === 0) throw new Error('No prompts in the selected topics');
   const fresh = pool.filter((p) => !used.includes(p.key));
@@ -94,9 +97,9 @@ export function wordCount(text: string) {
   return text.replace(/[,;!?।]/g, ' ').trim().split(/\s+/).filter(Boolean).length;
 }
 
-export function startCharades(settings: CharadesSettings): CharadesState {
+export function startCharades(settings: CharadesSettings, lang: WordLang = 'bn'): CharadesState {
   const teams = settings.teams.map((t) => ({ name: t.name.trim(), members: t.members.map((m) => m.trim()).filter(Boolean) }));
-  const { prompt, used } = pickPrompt(settings.categoryIds, []);
+  const { prompt, used } = pickPrompt(settings.categoryIds, [], lang);
   return {
     teams,
     scores: teams.map(() => 0),
@@ -104,6 +107,7 @@ export function startCharades(settings: CharadesSettings): CharadesState {
     turnsPerTeam: settings.turnsPerTeam,
     categoryIds: settings.categoryIds,
     used,
+    lang,
     turn: 0,
     prompt,
     phase: 'handover',
@@ -113,7 +117,7 @@ export function startCharades(settings: CharadesSettings): CharadesState {
 }
 
 export function charadesReducer(state: CharadesState | null, action: CharadesAction): CharadesState | null {
-  if (action.type === 'start') return startCharades(action.settings);
+  if (action.type === 'start') return startCharades(action.settings, action.lang);
   if (!state) return state;
 
   switch (action.type) {
@@ -122,7 +126,7 @@ export function charadesReducer(state: CharadesState | null, action: CharadesAct
 
     case 'swap': {
       if (state.phase !== 'card') return state;
-      const { prompt, used } = pickPrompt(state.categoryIds, state.used);
+      const { prompt, used } = pickPrompt(state.categoryIds, state.used, state.lang ?? 'bn');
       return { ...state, prompt, used };
     }
 
@@ -139,7 +143,7 @@ export function charadesReducer(state: CharadesState | null, action: CharadesAct
     case 'nextTurn': {
       const turn = state.turn + 1;
       if (turn >= totalTurns(state)) return { ...state, phase: 'final' };
-      const { prompt, used } = pickPrompt(state.categoryIds, state.used);
+      const { prompt, used } = pickPrompt(state.categoryIds, state.used, state.lang ?? 'bn');
       return { ...state, turn, prompt, used, phase: 'handover', outcome: null, timeTaken: null };
     }
   }

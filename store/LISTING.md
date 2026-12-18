@@ -90,7 +90,7 @@ Features
 Perfect for adda, picnics, Eid holidays, weddings and long journeys.
 
 Two more games included:
-• Raja-Mantri-Chor-Police: draw secret slips and catch the thief (4 players)
+• King, Minister, Thief, Police: draw secret slips and catch the thief (4 players)
 • Dumb Charades: team acting game with proverbs, actions, animals and more
 ```
 

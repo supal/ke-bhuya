@@ -389,7 +389,7 @@ function FinalPhase({ game, c, lang, onHome }: PhaseProps & { onHome: () => void
       <TeamScores game={game} lang={lang} />
       <View style={[sharedStyles.row2, { marginTop: 'auto' }]}>
         <Button label={c.home} variant="ghost" height={56} onPress={onHome} style={{ flex: 1 }} />
-        <Button label={c.again} height={56} onPress={() => dispatch({ type: 'start', settings })} style={{ flex: 2 }} />
+        <Button label={c.again} height={56} onPress={() => dispatch({ type: 'start', settings, lang: game.lang })} style={{ flex: 2 }} />
       </View>
     </Screen>
   );

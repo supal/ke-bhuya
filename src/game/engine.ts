@@ -3,9 +3,22 @@ import wordData from '@/data/words.json';
 import type { Clue } from './clues';
 
 export type LocalText = { bn: string; en: string };
-export type Category = { id: string; name: LocalText; words: LocalText[] };
+export type WordLang = 'bn' | 'en';
+/**
+ * A topic. Its Bangla and English words are separate lists, not translations:
+ * an English game uses English words that are known around the world.
+ */
+export type Category = { id: string; name: LocalText; words: Record<WordLang, string[]> };
 
 export const CATEGORIES: Category[] = wordData.categories;
+
+/**
+ * A round's topic id. English games use "en:<topic>", which is also where
+ * their clues are kept (clues.json).
+ */
+export function roundCategoryId(categoryId: string, lang: WordLang): string {
+  return lang === 'en' ? `en:${categoryId}` : categoryId;
+}
 
 export const MIN_PLAYERS = 3;
 export const MAX_PLAYERS = 12;
@@ -66,6 +79,8 @@ export type GameState = {
   imposterCount: 1 | 2;
   categoryIds: string[];
   usedWords: string[];
+  /** The language of the game's words, fixed when it starts. */
+  lang: WordLang;
   round: Round;
   phase: Phase;
   revealIndex: number;
@@ -76,7 +91,7 @@ export type GameState = {
 };
 
 export type GameAction =
-  | { type: 'start'; settings: Settings; seats: Seat[] }
+  | { type: 'start'; settings: Settings & { lang?: WordLang }; seats: Seat[] }
   | { type: 'nextReveal' }
   | { type: 'nextClue' }
   /** A clue typed, picked or made up by a computer, for the player whose turn it is. */
@@ -96,14 +111,17 @@ export function shuffle<T>(items: T[]): T[] {
 }
 
 export function categoryById(id: string): Category | undefined {
-  return CATEGORIES.find((c) => c.id === id);
+  const base = id.startsWith('en:') ? id.slice(3) : id;
+  return CATEGORIES.find((c) => c.id === base);
 }
 
 /** Picks a word not used yet in this session; starts over once every word is used. */
-function pickWord(categoryIds: string[], usedWords: string[]) {
+function pickWord(categoryIds: string[], usedWords: string[], lang: WordLang) {
   const pool = categoryIds.flatMap((cid) => {
     const cat = categoryById(cid);
-    return cat ? cat.words.map((word, i) => ({ key: `${cid}:${i}`, categoryId: cid, word })) : [];
+    const id = roundCategoryId(cid, lang);
+    // The word is the same in both fields, so screens can show word[lang] as before.
+    return cat ? cat.words[lang].map((w, i) => ({ key: `${id}:${i}`, categoryId: id, word: { bn: w, en: w } })) : [];
   });
   if (pool.length === 0) throw new Error('No words in the selected categories');
   const fresh = pool.filter((p) => !usedWords.includes(p.key));
@@ -130,8 +148,9 @@ function newRound(
   categoryIds: string[],
   usedWords: string[],
   withBots: boolean,
+  lang: WordLang,
 ): { round: Round; usedWords: string[] } {
-  const { pick, usedWords: nextUsed } = pickWord(categoryIds, usedWords);
+  const { pick, usedWords: nextUsed } = pickWord(categoryIds, usedWords, lang);
   const indexes = Array.from({ length: playerCount }, (_, i) => i);
   const imposters = shuffle(indexes).slice(0, imposterCount).sort((a, b) => a - b);
   // Clues start from a random player and go around the circle.
@@ -180,9 +199,10 @@ export function currentCluer(state: GameState) {
   return clueOrder[state.clueIndex % clueOrder.length];
 }
 
-export function startGame(settings: Settings, seats: Seat[]): GameState {
+export function startGame(settings: Settings & { lang?: WordLang }, seats: Seat[]): GameState {
   const players = seats.map((s) => s.name.trim());
   const bot = seats.map((s) => s.bot);
+  const lang = settings.lang ?? 'bn';
   const { round, usedWords } = newRound(
     1,
     players.length,
@@ -190,6 +210,7 @@ export function startGame(settings: Settings, seats: Seat[]): GameState {
     settings.categoryIds,
     [],
     bot.some(Boolean),
+    lang,
   );
   return {
     players,
@@ -201,6 +222,7 @@ export function startGame(settings: Settings, seats: Seat[]): GameState {
     imposterCount: settings.imposterCount,
     categoryIds: settings.categoryIds,
     usedWords,
+    lang,
     round,
     phase: 'pass',
     revealIndex: Math.max(0, nextHuman({ bot }, 0)),
@@ -272,6 +294,7 @@ export function gameReducer(state: GameState | null, action: GameAction): GameSt
         state.categoryIds,
         state.usedWords,
         hasBots(state),
+        state.lang ?? 'bn',
       );
       return {
         ...state,

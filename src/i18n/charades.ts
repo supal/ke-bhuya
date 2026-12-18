@@ -71,7 +71,7 @@ export const charadesStrings = {
     title: 'Dumb Charades',
     desc: 'Act it out without a word, your team guesses',
     meta: '2–4 teams · any number of players',
-    defaultTeams: ['Team Tiger', 'Team Hilsa', 'Team Lily', 'Team Magpie'],
+    defaultTeams: ['Team Tiger', 'Team Eagle', 'Team Lion', 'Team Shark'],
     teams: (n: number) => `Teams (${n})`,
     teamNameLabel: (i: number) => `Team ${i} name`,
     memberPlaceholder: 'Player name…',

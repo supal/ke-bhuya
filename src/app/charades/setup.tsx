@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { Icon } from '@/components/Icon';
@@ -16,6 +16,7 @@ import {
 } from '@/game/charades/engine';
 import { useCharades } from '@/game/charades/CharadesContext';
 import { useGame } from '@/game/GameContext';
+import { charadesStrings } from '@/i18n/charades';
 import { colors, fonts, radius } from '@/theme';
 
 export default function CharadesSetup() {
@@ -25,6 +26,19 @@ export default function CharadesSetup() {
   const [drafts, setDrafts] = useState<string[]>(['', '', '', '']);
   const [error, setError] = useState<string | null>(null);
   const { teams, categoryIds, seconds, turnsPerTeam } = settings;
+
+  // Team names still at the other language's defaults follow the app's language.
+  useEffect(() => {
+    const other = charadesStrings[lang === 'bn' ? 'en' : 'bn'].defaultTeams;
+    if (!teams.some((tm) => other.includes(tm.name))) return;
+    const renamed = teams.map((tm) => {
+      const k = other.indexOf(tm.name);
+      return k >= 0 ? { ...tm, name: c.defaultTeams[k] } : tm;
+    });
+    updateSettings({ teams: renamed });
+    // Only when the language changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lang]);
 
   function setTeams(next: Team[]) {
     updateSettings({ teams: next });
@@ -60,7 +74,7 @@ export default function CharadesSetup() {
   function start() {
     const problem = validateCharades(settings);
     if (problem) return setError(c[problem]);
-    dispatch({ type: 'start', settings });
+    dispatch({ type: 'start', settings, lang });
     router.push('/charades/play');
   }
 

@@ -14,23 +14,23 @@ import {
   genericClues,
   type Clue,
 } from './clues';
-import { categoryById, type BotLevel, type GameState, type LocalText } from './engine';
+import { type BotLevel, type GameState, type LocalText } from './engine';
 
 type Rng = () => number;
 
 export const BOT_NAMES: LocalText[] = [
-  { bn: 'রোবো রাজু', en: 'Robo Raju' },
-  { bn: 'বট বুলবুলি', en: 'Bot Bulbuli' },
-  { bn: 'যন্ত্র যদু', en: 'Jontro Jodu' },
-  { bn: 'চিপ চম্পা', en: 'Chip Champa' },
-  { bn: 'ডিজি দোলন', en: 'Digi Dolon' },
-  { bn: 'কম্পু কাজল', en: 'Compu Kajol' },
-  { bn: 'সার্কিট সজীব', en: 'Circuit Sajib' },
-  { bn: 'পিক্সেল পরী', en: 'Pixel Pori' },
-  { bn: 'ব্যাটারি বাবলু', en: 'Battery Bablu' },
-  { bn: 'মেমোরি মিনু', en: 'Memory Minu' },
-  { bn: 'ডেটা দীপু', en: 'Data Dipu' },
-  { bn: 'লজিক লিপি', en: 'Logic Lipi' },
+  { bn: 'রোবো রাজু', en: 'Robo Rex' },
+  { bn: 'বট বুলবুলি', en: 'Bot Bella' },
+  { bn: 'যন্ত্র যদু', en: 'Gizmo Gus' },
+  { bn: 'চিপ চম্পা', en: 'Chip Charlie' },
+  { bn: 'ডিজি দোলন', en: 'Digi Daisy' },
+  { bn: 'কম্পু কাজল', en: 'Compu Kate' },
+  { bn: 'সার্কিট সজীব', en: 'Circuit Sam' },
+  { bn: 'পিক্সেল পরী', en: 'Pixel Polly' },
+  { bn: 'ব্যাটারি বাবলু', en: 'Battery Bob' },
+  { bn: 'মেমোরি মিনু', en: 'Memory Mia' },
+  { bn: 'ডেটা দীপু', en: 'Data Dan' },
+  { bn: 'লজিক লিপি', en: 'Logic Lily' },
 ];
 
 /** The next computer player not already at the table, or null when all are used. */
@@ -268,8 +268,8 @@ export function guessChoices(game: GameState, player: number, rng: Rng = Math.ra
   return shuffleWith([word.bn, ...close.slice(0, 3)], rng);
 }
 
-/** A word of the round's topic, by its Bangla name, in both languages. */
+/** A word of the round's topic, in the form screens show (the same text in both fields). */
 export function topicWord(categoryId: string, wordBn: string): LocalText {
-  return categoryById(categoryId)?.words.find((w) => w.bn === wordBn) ?? { bn: wordBn, en: wordBn };
+  return { bn: wordBn, en: wordBn };
 }
 

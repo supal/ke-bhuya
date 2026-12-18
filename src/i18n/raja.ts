@@ -3,7 +3,7 @@ import { num } from './strings';
 
 const roleBn: Record<Role, string> = { raja: 'রাজা', mantri: 'মন্ত্রী', police: 'পুলিশ', chor: 'চোর' };
 const roleBnOf: Record<Role, string> = { raja: 'রাজার', mantri: 'মন্ত্রীর', police: 'পুলিশের', chor: 'চোরের' };
-const roleEn: Record<Role, string> = { raja: 'Raja', mantri: 'Mantri', police: 'Police', chor: 'Chor' };
+const roleEn: Record<Role, string> = { raja: 'King', mantri: 'Minister', police: 'Police', chor: 'Thief' };
 
 export const rajaStrings = {
   bn: {
@@ -93,8 +93,8 @@ export const rajaStrings = {
     yourSlipIs: (role: Role) => `তোমার চিরকুট: ${roleBn[role]}`,
   },
   en: {
-    title: 'Raja-Mantri-Chor-Police',
-    desc: 'Draw slips, then catch the thief on the Raja’s order',
+    title: 'King, Minister, Thief, Police',
+    desc: 'Draw slips, then catch the thief on the King’s order',
     playersMeta: 'Exactly 4 players',
     role: roleEn,
     players: 'Players (exactly 4)',
@@ -113,16 +113,16 @@ export const rajaStrings = {
     slip: 'Slip',
     toRead: 'to read your slip',
     pointsLabel: (p: number) => `${p} points`,
-    tipRaja: 'Announce first: “I am the Raja!” Then order the thief to be caught.',
-    tipCatcher: 'When the Raja orders it, you must catch the thief. Keep quiet!',
+    tipRaja: 'Announce first: “I am the King!” Then order the thief to be caught.',
+    tipCatcher: 'When the King orders it, you must catch the thief. Keep quiet!',
     tipSafe: 'Stay calm so the thief can’t hide behind you!',
     tipChor: (catcher: Catcher) => `Don’t get caught! If the ${roleEn[catcher]} guesses wrong, their points are yours.`,
     releaseHides: 'Let go and the slip folds away',
     seenPass: 'Got it, pass the phone',
-    seenStart: 'Got it, reveal the Raja',
+    seenStart: 'Got it, reveal the King',
 
     roundOf: (r: number, n: number) => `Round ${r} / ${n}`,
-    order: 'The Raja orders: catch the thief!',
+    order: 'The King orders: catch the thief!',
     ask: (name: string) => `${name}, who is the thief?`,
     hintTwo: (other: Role) => `One of these two is the ${roleEn[other]}, the other is the thief`,
     warning: (name: string, pts: number) => `Guess wrong and ${name}’s ${pts} points go to the thief!`,
@@ -146,7 +146,7 @@ export const rajaStrings = {
     roundsDone: (n: number) => `${n} rounds played`,
     winner: (name: string) => `${name} wins!`,
     tie: 'It’s a tie!',
-    winnerSub: (pts: number) => `Today’s true Raja · ${pts} points`,
+    winnerSub: (pts: number) => `Today’s true King · ${pts} points`,
     tieSub: (names: string) => `${names} share the top score`,
     topThree: 'Top three',
     home: 'Home',
@@ -175,7 +175,7 @@ export const rajaStrings = {
     deciding: (name: string) => `${name} is thinking…`,
     stakeChor: (name: string, pts: number) => `Stay hidden and ${name}'s ${pts} points are yours!`,
     stakeSafe: "Don't let the thief pin it on you!",
-    watchRaja: "You're the Raja. Watch whether the thief gets caught!",
+    watchRaja: "You're the King. Watch whether the thief gets caught!",
     yourSlipIs: (role: Role) => `Your slip: ${roleEn[role]}`,
   },
 };

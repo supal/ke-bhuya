@@ -192,7 +192,7 @@ export const strings = {
     imposterTitle: 'Imposter',
     imposterDesc: 'Everyone knows the word, except one',
     playersRange: '3–12 players',
-    rajaMantri: 'Raja-Mantri-Chor-Police',
+    rajaMantri: 'King, Minister, Thief, Police',
     charades: 'Dumb Charades',
     comingSoon: 'Coming soon',
     howToPlay: 'How to play',
