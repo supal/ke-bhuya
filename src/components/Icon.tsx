@@ -22,7 +22,10 @@ export type IconName =
   | 'mute'
   | 'users'
   | 'robot'
-  | 'pencil';
+  | 'pencil'
+  | 'lock'
+  | 'swap'
+  | 'erase';
 
 type Props = { name: IconName; size?: number; color: string; strokeWidth?: number };
 
@@ -145,6 +148,15 @@ export function Icon({ name, size = 24, color, strokeWidth = 2 }: Props) {
         </>
       )}
       {name === 'pencil' && <Path d="M4 20h4L19 9a2.8 2.8 0 00-4-4L4 16v4z" {...stroke} />}
+      {name === 'lock' && (
+        <>
+          <Path d="M7 11V8a5 5 0 0110 0v3" {...stroke} />
+          <Path d="M6.5 11h11a2 2 0 012 2v5.5a2 2 0 01-2 2h-11a2 2 0 01-2-2V13a2 2 0 012-2z" {...stroke} />
+          <Path d="M8.5 15.8h.01M12 15.8h.01M15.5 15.8h.01" {...stroke} />
+        </>
+      )}
+      {name === 'swap' && <Path d="M4 12h15M15 8l4 4-4 4" {...stroke} />}
+      {name === 'erase' && <Path d="M9 5h11v14H9l-6-7zM12 9.5l5 5M17 9.5l-5 5" {...stroke} />}
     </Svg>
   );
 }

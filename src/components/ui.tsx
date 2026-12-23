@@ -116,15 +116,17 @@ export function Button({
         style,
       ]}
     >
-      <T
-        font={variant === 'ghost' ? 'bodyBold' : 'display'}
-        size={variant === 'ghost' ? 17 : label.length > 20 ? 17 : 20}
-        color={v.text}
-        style={circled ? { flexShrink: 1 } : undefined}
-        numberOfLines={2}
-      >
-        {label}
-      </T>
+      {label ? (
+        <T
+          font={variant === 'ghost' ? 'bodyBold' : 'display'}
+          size={variant === 'ghost' ? 17 : label.length > 20 ? 17 : 20}
+          color={v.text}
+          style={circled ? { flexShrink: 1 } : undefined}
+          numberOfLines={2}
+        >
+          {label}
+        </T>
+      ) : null}
       {icon && circled ? (
         <View style={[styles.circle, { width: dot, height: dot }]}>
           <Icon name={icon} size={Math.round(dot * 0.46)} color={v.circle ?? v.text} strokeWidth={2.6} />

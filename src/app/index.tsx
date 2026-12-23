@@ -7,6 +7,7 @@ import { Mascot } from '@/components/Mascot';
 import { Screen, T } from '@/components/ui';
 import { useGame } from '@/game/GameContext';
 import { charadesStrings } from '@/i18n/charades';
+import { numberStrings } from '@/i18n/number';
 import { rajaStrings } from '@/i18n/raja';
 import type { Lang } from '@/i18n/strings';
 import { colors, radius } from '@/theme';
@@ -16,6 +17,7 @@ export default function Home() {
   const { t, lang, updateSettings } = useGame();
   const r = rajaStrings[lang];
   const c = charadesStrings[lang];
+  const n = numberStrings[lang];
 
   return (
     <Screen>
@@ -101,6 +103,40 @@ export default function Home() {
             onPress={() => router.push('/charades/setup')}
           />
         </View>
+
+        <View style={styles.sectionHead}>
+          <T font="displayBold" size={20} color={colors.text}>
+            {n.puzzles}
+          </T>
+          <View style={styles.newChip}>
+            <T font="bodyBold" size={12} color={colors.ink}>
+              {n.isNew}
+            </T>
+          </View>
+        </View>
+
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`${n.title}. ${n.desc}. ${n.meta}`}
+          onPress={() => router.push('/number/setup')}
+          style={({ pressed }) => [styles.puzzle, pressed && styles.pressed]}
+        >
+          <View style={[styles.tileIcon, { marginBottom: 0 }]}>
+            <Icon name="lock" size={26} color={colors.ink} strokeWidth={2} />
+          </View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <T font="display" size={19} color={colors.ink} style={{ lineHeight: 25 }}>
+              {n.title}
+            </T>
+            <T size={13} color={colors.ink} style={{ lineHeight: 18 }}>
+              {n.desc}
+            </T>
+            <T font="bodySemi" size={12} color={colors.ink} style={{ lineHeight: 17 }}>
+              {`${n.meta} · ${t.soloOk}`}
+            </T>
+          </View>
+          <Icon name="chevron" size={20} color={colors.ink} strokeWidth={2.6} />
+        </Pressable>
 
         <Pressable
           accessibilityRole="button"
@@ -290,6 +326,18 @@ const styles = StyleSheet.create({
     paddingVertical: 1,
     borderRadius: radius.pill,
     backgroundColor: 'rgba(255,255,255,0.6)',
+  },
+  sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  newChip: { backgroundColor: colors.teal, paddingHorizontal: 10, paddingVertical: 2, borderRadius: radius.pill },
+  puzzle: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 14,
+    borderRadius: radius.lg,
+    borderBottomWidth: 5,
+    borderColor: '#5FB4E8',
+    backgroundColor: colors.blue,
   },
   soloRow: {
     flexDirection: 'row',
