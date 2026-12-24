@@ -12,6 +12,7 @@ import Svg, { Circle } from 'react-native-svg';
 import { useGame } from '@/game/GameContext';
 import { num, type Lang } from '@/i18n/strings';
 import { colors, radius } from '@/theme';
+import { Avatar } from './avatars';
 import { Icon } from './Icon';
 import { IconButton, T } from './ui';
 
@@ -24,6 +25,31 @@ export function TopBar({ label, onQuit, right }: { label: string; onQuit: () => 
       </T>
       {right}
       <IconButton icon="close" label={t.exitTitle} onPress={onQuit} color={colors.textMuted} />
+    </View>
+  );
+}
+
+/** The two players of a duel side by side, the leader on gold. */
+export function VersusCards({ names, winner, lines }: { names: string[]; winner: number | null; lines: (i: number) => [string, string] }) {
+  return (
+    <View style={styles.duel}>
+      {[0, 1].map((i) => {
+        const [big, small] = lines(i);
+        return (
+          <View key={i} style={[styles.duelCard, winner === i && styles.duelWin]}>
+            <Avatar index={i} bot={false} size={56} />
+            <T font="bodyBold" size={17} numberOfLines={1}>
+              {names[i]}
+            </T>
+            <T font="display" size={24} color={colors.accentDark} style={[sharedStyles.center, { lineHeight: 34 }]} numberOfLines={1} adjustsFontSizeToFit>
+              {big}
+            </T>
+            <T size={13} color={colors.textMuted} style={sharedStyles.center}>
+              {small}
+            </T>
+          </View>
+        );
+      })}
     </View>
   );
 }
@@ -306,6 +332,20 @@ export const sharedStyles = StyleSheet.create({
 });
 
 const styles = StyleSheet.create({
+  duel: { alignSelf: 'stretch', flexDirection: 'row', gap: 12 },
+  duelCard: {
+    flex: 1,
+    alignItems: 'center',
+    gap: 4,
+    paddingVertical: 18,
+    paddingHorizontal: 10,
+    borderRadius: radius.lg,
+    borderWidth: 2,
+    borderBottomWidth: 5,
+    borderColor: colors.line,
+    backgroundColor: colors.surface,
+  },
+  duelWin: { borderColor: '#E0A400', backgroundColor: '#FFF4D1' },
   topBar: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 },
   holdButton: {
     borderRadius: radius.pill,

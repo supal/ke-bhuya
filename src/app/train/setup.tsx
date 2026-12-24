@@ -7,8 +7,9 @@ import { sharedStyles } from '@/components/game';
 import { CarWord, Link } from '@/components/train';
 import { Button, Choice, IconButton, Screen, SectionTitle, T } from '@/components/ui';
 import { useGame } from '@/game/GameContext';
-import { MAX_PARTY, MIN_PARTY, SECONDS_OPTIONS, TRAIN_LEVELS, trainKey } from '@/game/train/engine';
+import { DUEL_ROUNDS, SECONDS_OPTIONS, TRAIN_LEVELS, trainKey } from '@/game/train/engine';
 import { useTrain } from '@/game/train/TrainContext';
+import { num } from '@/i18n/strings';
 import { colors, fonts, radius } from '@/theme';
 
 export default function TrainSetup() {
@@ -16,31 +17,26 @@ export default function TrainSetup() {
   const { t, lang, settings: shared } = useGame();
   const { w, settings, updateSettings, dispatch, startSolo } = useTrain();
   const [error, setError] = useState<string | null>(null);
-  const { mode, level, players, seconds, best } = settings;
+  const { mode, level, players, seconds, rounds, best } = settings;
   const solo = mode === 'solo';
   const myBest = best[trainKey(lang, level)] ?? 0;
 
-  // First visit: borrow the names from the Imposter player list.
+  // First visit: borrow the first two names from the Imposter player list.
   useEffect(() => {
-    if (players.every((p) => !p) && shared.players.length >= MIN_PARTY) {
-      updateSettings({ players: shared.players.slice(0, MAX_PARTY) });
+    if (players.every((p) => !p) && shared.players.length > 0) {
+      updateSettings({ players: [0, 1].map((i) => shared.players[i] ?? '') });
     }
     // Only on first mount.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  function setPlayers(next: string[]) {
-    updateSettings({ players: next });
-    setError(null);
-  }
 
   function start() {
     if (solo) {
       startSolo(level);
     } else {
       const names = players.map((p, i) => p.trim() || w.playerN(i + 1));
-      if (new Set(names.map((x) => x.toLowerCase())).size !== names.length) return setError(w.errDuplicate);
-      dispatch({ type: 'startParty', lang, players: names, seconds });
+      if (names[0].toLowerCase() === names[1].toLowerCase()) return setError(w.errDuplicate);
+      dispatch({ type: 'startDuel', level, players: names, seconds, rounds });
     }
     router.push('/train/play');
   }
@@ -59,7 +55,7 @@ export default function TrainSetup() {
           <View style={styles.section}>
             <SectionTitle>{w.modeTitle}</SectionTitle>
             <View style={styles.row}>
-              {(['solo', 'party'] as const).map((m) => (
+              {(['solo', 'duel'] as const).map((m) => (
                 <Choice
                   key={m}
                   label={w[m]}
@@ -73,63 +69,65 @@ export default function TrainSetup() {
               ))}
             </View>
             <T size={14} color={colors.textMuted}>
-              {solo ? w.soloNote : w.partyNote}
+              {solo ? w.soloNote : w.duelNote}
             </T>
           </View>
 
-          {solo ? (
+          {!solo && (
             <View style={styles.section}>
-              <SectionTitle>{w.levelTitle}</SectionTitle>
-              <View style={styles.row}>
-                {TRAIN_LEVELS.map((lv) => (
-                  <Choice key={lv} label={w.level[lv]} selected={level === lv} onPress={() => updateSettings({ level: lv })} style={{ flex: 1 }} />
-                ))}
-              </View>
-              <T size={14} color={colors.textMuted}>
-                {w.levelNote[level]}
-              </T>
-              {myBest > 0 ? (
-                <T font="bodySemi" size={15} color={colors.mintText}>
-                  {w.best(myBest)}
-                </T>
-              ) : null}
+              <SectionTitle>{w.playersTitle}</SectionTitle>
+              {[0, 1].map((i) => (
+                <View key={i} style={styles.nameRow}>
+                  <Avatar index={i} bot={false} size={30} />
+                  <TextInput
+                    value={players[i]}
+                    onChangeText={(v) => {
+                      updateSettings({ players: players.map((p, j) => (j === i ? v : p)) });
+                      setError(null);
+                    }}
+                    placeholder={w.playerN(i + 1)}
+                    placeholderTextColor={colors.textMuted}
+                    accessibilityLabel={w.playerN(i + 1)}
+                    maxLength={20}
+                    style={styles.nameInput}
+                  />
+                </View>
+              ))}
             </View>
-          ) : (
+          )}
+
+          <View style={styles.section}>
+            <SectionTitle>{w.levelTitle}</SectionTitle>
+            <View style={styles.row}>
+              {TRAIN_LEVELS.map((lv) => (
+                <Choice key={lv} label={w.level[lv]} selected={level === lv} onPress={() => updateSettings({ level: lv })} style={{ flex: 1 }} />
+              ))}
+            </View>
+            <T size={14} color={colors.textMuted}>
+              {w.levelNote[level]}
+            </T>
+            {solo && myBest > 0 ? (
+              <T font="bodySemi" size={15} color={colors.mintText}>
+                {w.best(myBest)}
+              </T>
+            ) : null}
+          </View>
+
+          {!solo && (
             <>
-              <View style={styles.section}>
-                <SectionTitle>{w.playersTitle(players.length)}</SectionTitle>
-                {players.map((p, i) => (
-                  <View key={i} style={styles.nameRow}>
-                    <Avatar index={i} bot={false} size={30} />
-                    <TextInput
-                      value={p}
-                      onChangeText={(v) => setPlayers(players.map((x, j) => (j === i ? v : x)))}
-                      placeholder={w.playerN(i + 1)}
-                      placeholderTextColor={colors.textMuted}
-                      accessibilityLabel={w.playerN(i + 1)}
-                      maxLength={20}
-                      style={styles.nameInput}
-                    />
-                    {players.length > MIN_PARTY ? (
-                      <IconButton
-                        icon="close"
-                        label={w.removePlayer(i + 1)}
-                        color={colors.textMuted}
-                        onPress={() => setPlayers(players.filter((_, j) => j !== i))}
-                        style={styles.remove}
-                      />
-                    ) : null}
-                  </View>
-                ))}
-                {players.length < MAX_PARTY ? (
-                  <Button label={w.addPlayer} icon="plus" variant="ghost" height={48} onPress={() => setPlayers([...players, ''])} />
-                ) : null}
-              </View>
               <View style={styles.section}>
                 <SectionTitle>{w.secondsTitle}</SectionTitle>
                 <View style={styles.row}>
-                  {SECONDS_OPTIONS.map((s) => (
-                    <Choice key={s} label={w.secondsOption(s)} selected={seconds === s} onPress={() => updateSettings({ seconds: s })} style={{ flex: 1 }} />
+                  {SECONDS_OPTIONS.map((x) => (
+                    <Choice key={x} label={w.secondsOption(x)} selected={seconds === x} onPress={() => updateSettings({ seconds: x })} style={{ flex: 1 }} />
+                  ))}
+                </View>
+              </View>
+              <View style={styles.section}>
+                <SectionTitle>{w.rounds}</SectionTitle>
+                <View style={styles.row}>
+                  {DUEL_ROUNDS.map((x) => (
+                    <Choice key={x} label={num(x, lang)} selected={rounds === x} onPress={() => updateSettings({ rounds: x })} style={{ flex: 1 }} />
                   ))}
                 </View>
               </View>
@@ -172,14 +170,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     height: 52,
-    paddingLeft: 12,
-    paddingRight: 6,
+    paddingHorizontal: 12,
     borderRadius: radius.sm,
     borderWidth: 1,
     borderColor: colors.lineStrong,
     backgroundColor: colors.surface,
   },
   nameInput: { flex: 1, minWidth: 0, color: colors.text, fontFamily: fonts.body, fontSize: 16, paddingVertical: 0 },
-  remove: { width: 40, height: 40, borderWidth: 0, borderBottomWidth: 0, backgroundColor: colors.surfaceMuted },
   error: { textAlign: 'center', marginBottom: 8 },
 });

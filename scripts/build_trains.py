@@ -108,11 +108,8 @@ def main():
     for lang, text in (("bn", BN), ("en", EN)):
         links = parse(text, lang)
         rng = random.Random(2026)
-        # Party start words: ones with plenty of ways to go on.
-        starts = sorted(w for w, to in links.items() if len(to) >= 4)
-        data[lang] = {"easy": build(links, lang, "easy", rng), "hard": build(links, lang, "hard", rng),
-                      "starts": starts if lang == "bn" else [w.capitalize() for w in starts]}
-        print(lang, "links", sum(map(len, links.values())), "starts", len(starts), file=sys.stderr)
+        data[lang] = {"easy": build(links, lang, "easy", rng), "hard": build(links, lang, "hard", rng)}
+        print(lang, "links", sum(map(len, links.values())), file=sys.stderr)
     out = Path(__file__).parent.parent / "src/data/trains.json"
     out.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     if "--print" in sys.argv:

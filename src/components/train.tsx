@@ -1,7 +1,6 @@
 /** Pieces of the Word Train board: cars, letter blanks and the tile bank. */
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Svg, { Path } from 'react-native-svg';
 
 import { colors, radius } from '@/theme';
 import { Icon } from './Icon';
@@ -132,21 +131,6 @@ export function TileBank({ tiles, used, onPick, disabled }: { tiles: string[]; u
           {/* Keeps the second row's tiles the same width when it is one short. */}
           {row.length < perRow ? Array.from({ length: perRow - row.length }, (_, e) => <View key={`e${e}`} style={{ flex: 1 }} />) : null}
         </View>
-      ))}
-    </View>
-  );
-}
-
-export function Hearts({ lives, total, size = 15 }: { lives: number; total: number; size?: number }) {
-  return (
-    <View style={{ flexDirection: 'row', gap: 2 }}>
-      {Array.from({ length: total }, (_, i) => (
-        <Svg key={i} width={size} height={size} viewBox="0 0 24 24" accessible={false}>
-          <Path
-            d="M12 21C5 15.5 2.5 12.3 2.5 8.6A5 5 0 0112 6.3a5 5 0 019.5 2.3C21.5 12.3 19 15.5 12 21z"
-            fill={i < lives ? colors.coral : colors.lineStrong}
-          />
-        </Svg>
       ))}
     </View>
   );

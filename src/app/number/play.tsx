@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { Avatar } from '@/components/avatars';
-import { sharedStyles, TopBar, useQuitGuard } from '@/components/game';
+import { sharedStyles, TopBar, useQuitGuard, VersusCards } from '@/components/game';
 import { Icon } from '@/components/Icon';
 import { EntryRow, GuessRow, Keypad, Legend, SecretPlate } from '@/components/number';
 import { SoloStatsRow } from '@/components/numberStats';
@@ -247,30 +247,6 @@ function RevealPhase({ game, n, lang, onQuit, onHome }: PhaseProps & { onHome: (
 
 /* Round result: both players' tries side by side -------------------- */
 
-function DuelCards({ game, n, winner, lines }: { game: NumberState; n: NumberStrings; winner: number | null; lines: (i: number) => [string, string] }) {
-  return (
-    <View style={styles.duel}>
-      {[0, 1].map((i) => {
-        const [big, small] = lines(i);
-        return (
-          <View key={i} style={[styles.duelCard, winner === i && styles.duelWin]}>
-            <Avatar index={i} bot={false} size={56} />
-            <T font="bodyBold" size={17} numberOfLines={1}>
-              {game.players[i]}
-            </T>
-            <T font="display" size={24} color={colors.accentDark} style={[sharedStyles.center, { lineHeight: 34 }]} numberOfLines={1} adjustsFontSizeToFit>
-              {big}
-            </T>
-            <T size={13} color={colors.textMuted} style={sharedStyles.center}>
-              {small}
-            </T>
-          </View>
-        );
-      })}
-    </View>
-  );
-}
-
 function RoundPhase({ game, n, onQuit }: PhaseProps) {
   const { dispatch } = useNumber();
   const max = MAX_TRIES[game.level];
@@ -282,7 +258,7 @@ function RoundPhase({ game, n, onQuit }: PhaseProps) {
         <T font="display" size={34} color={colors.accent} style={[sharedStyles.center, { lineHeight: 46 }]} accessibilityRole="header">
           {winner == null ? n.roundTie : n.roundWon(game.players[winner])}
         </T>
-        <DuelCards game={game} n={n} winner={winner} lines={(i) => [n.triesCount(game.tries[i] ?? 0, max), n.roundsWon(game.wins[i])]} />
+        <VersusCards names={game.players} winner={winner} lines={(i) => [n.triesCount(game.tries[i] ?? 0, max), n.roundsWon(game.wins[i])]} />
         <T size={15} color={colors.textMuted} style={sharedStyles.center}>
           {n.fewerWins}
         </T>
@@ -319,7 +295,7 @@ function FinalPhase({ game, n, onHome }: PhaseProps & { onHome: () => void }) {
             </T>
           ) : null}
         </View>
-        <DuelCards game={game} n={n} winner={winner} lines={(i) => [n.winsShort(game.wins[i]), n.totalTries(game.totals[i])]} />
+        <VersusCards names={game.players} winner={winner} lines={(i) => [n.winsShort(game.wins[i]), n.totalTries(game.totals[i])]} />
         {game.missed ? (
           <T size={13} color={colors.textMuted} style={sharedStyles.center}>
             {n.missRule(max + 1)}
@@ -354,18 +330,4 @@ const styles = StyleSheet.create({
     borderColor: colors.line,
   },
   middle: { flex: 1, justifyContent: 'center', gap: 20 },
-  duel: { flexDirection: 'row', gap: 12 },
-  duelCard: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 4,
-    paddingVertical: 18,
-    paddingHorizontal: 10,
-    borderRadius: radius.lg,
-    borderWidth: 2,
-    borderBottomWidth: 5,
-    borderColor: colors.line,
-    backgroundColor: colors.surface,
-  },
-  duelWin: { borderColor: '#E0A400', backgroundColor: '#FFF4D1' },
 });

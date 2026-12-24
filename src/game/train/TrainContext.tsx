@@ -5,7 +5,7 @@ import { usePersistentState } from '@/game/usePersistentState';
 import { trainStrings, type TrainStrings } from '@/i18n/train';
 import { pickTrains, trainKey, trainReducer, type TrainAction, type TrainLevel, type TrainSettings, type TrainState } from './engine';
 
-const DEFAULTS: TrainSettings = { mode: 'solo', level: 'easy', players: ['', '', ''], seconds: 15, seen: {}, best: {} };
+const DEFAULTS: TrainSettings = { mode: 'solo', level: 'easy', players: ['', ''], seconds: 90, rounds: 2, seen: {}, best: {} };
 
 type Ctx = {
   settings: TrainSettings;

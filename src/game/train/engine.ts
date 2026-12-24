@@ -5,24 +5,28 @@ import type { Lang } from '@/i18n/strings';
 /**
  * Word Train. Neighbouring words join into a phrase: tennis court, courtroom,
  * room heater. Solo: the first and last words are shown and the ones between
- * are spelled out from tiles. Party: players say the next word aloud against
- * the clock; the group decides if it counts.
+ * are spelled out from tiles. Duel: one player writes the train, the other
+ * finds the hidden words against the clock, then they swap.
  */
-export type TrainMode = 'solo' | 'party';
+export type TrainMode = 'solo' | 'duel';
 /** easy: 4 words, first letter shown. hard: 5 words, no letter shown. */
 export type TrainLevel = 'easy' | 'hard';
 export const TRAIN_LEVELS: TrainLevel[] = ['easy', 'hard'];
 export const RUN_LENGTH = 5;
-export const LIVES = 3;
-export const MIN_PARTY = 2;
-export const MAX_PARTY = 8;
-export const SECONDS_OPTIONS = [10, 15, 20];
+export const TRAIN_WORDS: Record<TrainLevel, number> = { easy: 4, hard: 5 };
+export const SECONDS_OPTIONS = [60, 90, 120];
+export const DUEL_ROUNDS = [1, 2, 3];
+/** Letter tiles a hidden word may have, so it stays guessable and fits the screen. */
+export const MIN_TILES = 2;
+export const MAX_TILES = 7;
+/** The two shown words can be longer, but still have to fit on a car. */
+const MAX_END_TILES = 10;
 
 export const POINTS = { clean: 10, helped: 5, bonus: 10 };
 
 /** w: words as tiles; j: the joined phrases; x: extra tiles for each hidden word. */
 type RawTrain = { w: string[][]; j: string[]; x: string[][] };
-type LangData = { easy: RawTrain[]; hard: RawTrain[]; starts: string[] };
+type LangData = Record<TrainLevel, RawTrain[]>;
 const DATA = data as Record<Lang, LangData>;
 
 export type CarResult = 'clean' | 'helped' | 'skipped';
@@ -33,12 +37,14 @@ export type Train = {
   banks: string[][];
 };
 
-export type TrainStats = { runs: number; best: number };
 export type TrainSettings = {
   mode: TrainMode;
   level: TrainLevel;
+  /** The two duel players; a blank name falls back to "Player 1/2". */
   players: string[];
+  /** Time to find one train in a duel. */
   seconds: number;
+  rounds: number;
   /** Trains already played, by language and level, so they don't repeat early. */
   seen: Record<string, number[]>;
   best: Record<string, number>;
@@ -59,29 +65,32 @@ export type SoloState = {
   phase: 'ride' | 'arrived' | 'final';
 };
 
-export type PartyState = {
-  mode: 'party';
+export type DuelState = {
+  mode: 'duel';
+  level: TrainLevel;
   players: string[];
   seconds: number;
-  lives: number[];
-  current: number;
-  /** Counts every turn, so each one gets a fresh clock. */
-  turn: number;
-  /** Cars on the train now, with the start word as the first. */
-  cars: number;
-  longest: number;
-  start: string;
-  usedStarts: string[];
-  /** Who lost a life last, shown on the next hand-over. */
-  lostBy: number | null;
-  phase: 'ready' | 'turn' | 'final';
+  totalRounds: number;
+  round: number;
+  /** Each round has two halves, so both players write one train and find one. */
+  half: 0 | 1;
+  /** The train being found: a solo run of one. */
+  ride: SoloState | null;
+  /** This half's time, once it is over. */
+  used: number;
+  roundScores: number[];
+  scores: number[];
+  /** Total seconds each player needed. Breaks a tie on points. */
+  times: number[];
+  phase: 'set' | 'ready' | 'ride' | 'result' | 'round' | 'final';
 };
 
-export type TrainState = SoloState | PartyState;
+export type TrainState = SoloState | DuelState;
 
 export type TrainAction =
   | { type: 'startSolo'; lang: Lang; level: TrainLevel; ids: number[] }
-  | { type: 'startParty'; lang: Lang; players: string[]; seconds: number }
+  | { type: 'startDuel'; level: TrainLevel; players: string[]; seconds: number; rounds: number }
+  | { type: 'setWords'; words: string[] }
   | { type: 'place'; tile: number }
   | { type: 'erase' }
   | { type: 'clear' }
@@ -89,8 +98,8 @@ export type TrainAction =
   | { type: 'skip' }
   | { type: 'nextTrain' }
   | { type: 'go' }
-  | { type: 'agree' }
-  | { type: 'miss'; lang: Lang };
+  | { type: 'finish'; used: number }
+  | { type: 'next' };
 
 export const trainKey = (lang: Lang, level: TrainLevel) => `${lang}-${level}`;
 export const trainCount = (lang: Lang, level: TrainLevel) => DATA[lang][level].length;
@@ -150,92 +159,177 @@ function finishCar(state: SoloState, result: CarResult): SoloState {
   };
 }
 
-function newStart(lang: Lang, used: string[]) {
-  const all = DATA[lang].starts;
-  const left = all.filter((w) => !used.includes(w));
-  return shuffle(left.length ? left : all)[0];
+/* Words a player writes --------------------------------------------- */
+
+// One tile per spoken letter: a consonant cluster with its vowel sign, or a
+// vowel. JavaScript's own splitting would break clusters like ন্ত in two.
+const JOINERS = '[\\u200c\\u200d]?';
+const CONSONANT = '[ক-হৎ]়?';
+const BANGLA_TILE = new RegExp(
+  `(?:${CONSONANT}(?:${JOINERS}্${JOINERS}${CONSONANT})*|[অ-ঔ](?:্য)?)[া-ৌৗ]*[ঁংঃ]*(?:্\\u200c?)?`,
+  'g',
+);
+
+/** Splits a word into letter tiles, or null if it isn't one plain Bangla or English word. */
+export function splitWord(word: string): string[] | null {
+  const clean = word.normalize('NFC').trim();
+  if (/^[a-z]+$/i.test(clean)) return clean.toUpperCase().split('');
+  const tiles = clean.match(BANGLA_TILE);
+  return tiles && tiles.join('') === clean ? tiles : null;
 }
 
-/** The next player after `from` who still has lives. */
-export function nextAlive(lives: number[], from: number) {
-  for (let k = 1; k <= lives.length; k++) {
-    const i = (from + k) % lives.length;
-    if (lives[i] > 0) return i;
+/** Tiles are capital letters in English; a finished word reads normally. */
+export function wordText(tiles: string[]) {
+  const s = tiles.join('');
+  return /^[A-Z]/.test(s) ? s[0] + s.slice(1).toLowerCase() : s;
+}
+
+export type WordProblem = 'empty' | 'letters' | 'short' | 'long' | 'repeat';
+
+/** The first thing wrong with a written train, or null when it can be played. */
+export function checkWords(words: string[]): { index: number; problem: WordProblem } | null {
+  const seen = new Set<string>();
+  for (let index = 0; index < words.length; index++) {
+    if (!words[index].trim()) return { index, problem: 'empty' };
+    const tiles = splitWord(words[index]);
+    if (!tiles) return { index, problem: 'letters' };
+    const hidden = index > 0 && index < words.length - 1;
+    if (hidden && tiles.length < MIN_TILES) return { index, problem: 'short' };
+    if (tiles.length > (hidden ? MAX_TILES : MAX_END_TILES)) return { index, problem: 'long' };
+    const key = tiles.join('');
+    if (seen.has(key)) return { index, problem: 'repeat' };
+    seen.add(key);
   }
-  return from;
+  return null;
+}
+
+const everyTrain = [DATA.bn, DATA.en].flatMap((d) => [...d.easy, ...d.hard]);
+const TILE_POOL = {
+  bn: [...new Set([...DATA.bn.easy, ...DATA.bn.hard].flatMap((t) => t.w.flat()))],
+  en: 'ABCDEFGHIKLMNOPRSTUWY'.split(''),
+};
+
+/** How two words are written together, if the built-in list knows the pair. */
+function joinedPhrase(a: string[], b: string[]) {
+  const [x, y] = [a.join(''), b.join('')];
+  for (const t of everyTrain) {
+    const i = t.w.findIndex((w, k) => w.join('') === x && t.w[k + 1]?.join('') === y);
+    if (i >= 0) return t.j[i];
+  }
+  const second = wordText(b);
+  return `${wordText(a)} ${/^[A-Z]/.test(second) ? second.toLowerCase() : second}`;
+}
+
+function trainFromWords(written: string[], level: TrainLevel): Train {
+  const words = written.map((x) => splitWord(x) ?? []);
+  const extra = words.slice(1, -1).map((tiles) => {
+    const pool = /^[A-Z]/.test(tiles[0]) ? TILE_POOL.en : TILE_POOL.bn;
+    const count = (level === 'easy' ? 2 : 3) + (tiles.length <= 2 ? 1 : 0);
+    return shuffle(pool.filter((x) => !tiles.includes(x))).slice(0, count);
+  });
+  return makeTrain({ w: words, j: words.slice(1).map((x, i) => joinedPhrase(words[i], x)), x: extra }, level);
+}
+
+/** A ready-made train, for a player who can't think of one. */
+export function suggestWords(lang: Lang, level: TrainLevel): string[] {
+  return shuffle(DATA[lang][level])[0].w.map(wordText);
+}
+
+/* Duel ------------------------------------------------------------- */
+
+/** Who writes the train in this half. The first writer swaps every round. */
+export function setterIndex(state: Pick<DuelState, 'round' | 'half'>) {
+  return (state.round - 1 + state.half) % 2;
+}
+
+export function finderIndex(state: Pick<DuelState, 'round' | 'half'>) {
+  return 1 - setterIndex(state);
+}
+
+/** Most points; level on points, least time; still level, a tie (null). */
+export function duelWinner(state: Pick<DuelState, 'scores' | 'times'>): number | null {
+  if (state.scores[0] !== state.scores[1]) return state.scores[0] > state.scores[1] ? 0 : 1;
+  if (state.times[0] !== state.times[1]) return state.times[0] < state.times[1] ? 0 : 1;
+  return null;
+}
+
+function newRun(level: TrainLevel, trains: Train[]): SoloState {
+  return { mode: 'solo', level, trains, index: 0, car: 0, results: [], placed: [], locked: 0, score: 0, phase: 'ride' };
+}
+
+function duelReducer(state: DuelState, action: TrainAction): DuelState {
+  switch (action.type) {
+    case 'setWords':
+      if (state.phase !== 'set' || action.words.length !== TRAIN_WORDS[state.level] || checkWords(action.words)) return state;
+      return { ...state, ride: newRun(state.level, [trainFromWords(action.words, state.level)]), phase: 'ready' };
+    case 'go':
+      return state.phase === 'ready' ? { ...state, phase: 'ride' } : state;
+    case 'finish': {
+      if (state.phase !== 'ride' || !state.ride) return state;
+      const me = finderIndex(state);
+      const { score, results, trains } = state.ride;
+      // Skipping or running out counts as the full time, so giving up fast never wins a tie.
+      const foundAll = results.length === trains[0].banks.length && !results.includes('skipped');
+      const time = foundAll ? action.used : state.seconds;
+      return {
+        ...state,
+        phase: 'result',
+        used: action.used,
+        roundScores: state.roundScores.map((v, i) => (i === me ? score : v)),
+        scores: state.scores.map((v, i) => (i === me ? v + score : v)),
+        times: state.times.map((v, i) => (i === me ? v + time : v)),
+      };
+    }
+    case 'next':
+      if (state.phase === 'result') {
+        if (state.half === 0) return { ...state, half: 1, ride: null, phase: 'set' };
+        return { ...state, phase: state.round >= state.totalRounds ? 'final' : 'round' };
+      }
+      if (state.phase === 'round') return { ...state, round: state.round + 1, half: 0, ride: null, roundScores: [0, 0], phase: 'set' };
+      return state;
+    case 'place':
+    case 'erase':
+    case 'clear':
+    case 'hint':
+    case 'skip': {
+      if (state.phase !== 'ride' || !state.ride) return state;
+      const ride = soloReducer(state.ride, action);
+      return ride === state.ride ? state : { ...state, ride };
+    }
+    default:
+      return state;
+  }
 }
 
 export function trainReducer(state: TrainState | null, action: TrainAction): TrainState | null {
   if (action.type === 'startSolo') {
-    return {
-      mode: 'solo',
-      level: action.level,
-      trains: action.ids.map((i) => makeTrain(DATA[action.lang][action.level][i], action.level)),
-      index: 0,
-      car: 0,
-      results: [],
-      placed: [],
-      locked: 0,
-      score: 0,
-      phase: 'ride',
-    };
+    return newRun(
+      action.level,
+      action.ids.map((i) => makeTrain(DATA[action.lang][action.level][i], action.level)),
+    );
   }
-  if (action.type === 'startParty') {
-    const start = newStart(action.lang, []);
+  if (action.type === 'startDuel') {
     return {
-      mode: 'party',
+      mode: 'duel',
+      level: action.level,
       players: action.players,
       seconds: action.seconds,
-      lives: action.players.map(() => LIVES),
-      current: 0,
-      turn: 0,
-      cars: 1,
-      longest: 1,
-      start,
-      usedStarts: [start],
-      lostBy: null,
-      phase: 'ready',
+      totalRounds: action.rounds,
+      round: 1,
+      half: 0,
+      ride: null,
+      used: 0,
+      roundScores: [0, 0],
+      scores: [0, 0],
+      times: [0, 0],
+      phase: 'set',
     };
   }
   if (!state) return state;
+  return state.mode === 'duel' ? duelReducer(state, action) : soloReducer(state, action);
+}
 
-  if (state.mode === 'party') {
-    switch (action.type) {
-      case 'go':
-        return state.phase === 'ready' ? { ...state, phase: 'turn', turn: state.turn + 1 } : state;
-      case 'agree': {
-        if (state.phase !== 'turn') return state;
-        const cars = state.cars + 1;
-        return {
-          ...state,
-          cars,
-          longest: Math.max(state.longest, cars),
-          current: nextAlive(state.lives, state.current),
-          turn: state.turn + 1,
-        };
-      }
-      case 'miss': {
-        if (state.phase !== 'turn') return state;
-        const lives = state.lives.map((v, i) => (i === state.current ? v - 1 : v));
-        const current = nextAlive(lives, state.current);
-        if (lives.filter((v) => v > 0).length <= 1) return { ...state, lives, current, lostBy: state.current, phase: 'final' };
-        const start = newStart(action.lang, state.usedStarts);
-        return {
-          ...state,
-          lives,
-          current,
-          cars: 1,
-          start,
-          usedStarts: state.usedStarts.includes(start) ? [start] : [...state.usedStarts, start],
-          lostBy: state.current,
-          phase: 'ready',
-        };
-      }
-      default:
-        return state;
-    }
-  }
-
+function soloReducer(state: SoloState, action: TrainAction): SoloState {
   if (action.type === 'nextTrain') {
     if (state.phase !== 'arrived') return state;
     if (state.index + 1 >= state.trains.length) return { ...state, phase: 'final' };
