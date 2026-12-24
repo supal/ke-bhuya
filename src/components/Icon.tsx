@@ -25,7 +25,9 @@ export type IconName =
   | 'pencil'
   | 'lock'
   | 'swap'
-  | 'erase';
+  | 'erase'
+  | 'bulb'
+  | 'train';
 
 type Props = { name: IconName; size?: number; color: string; strokeWidth?: number };
 
@@ -156,6 +158,20 @@ export function Icon({ name, size = 24, color, strokeWidth = 2 }: Props) {
         </>
       )}
       {name === 'swap' && <Path d="M4 12h15M15 8l4 4-4 4" {...stroke} />}
+      {name === 'bulb' && (
+        <>
+          <Path d="M9 17.5h6M10 21h4" {...stroke} />
+          <Path d="M9 17.5c0-2.5-3-3.8-3-7.5a6 6 0 0112 0c0 3.7-3 5-3 7.5" {...stroke} />
+        </>
+      )}
+      {name === 'train' && (
+        <>
+          <Path d="M13 5h6.5v11.5H4V11h9V5zM6 11V7.5h3V11M11.5 5H21" {...stroke} />
+          <Path d="M21 16.5h1.5M4 16.5l-2 2" {...stroke} />
+          <Circle cx={7.5} cy={18.5} r={2} {...stroke} />
+          <Circle cx={16} cy={18.5} r={2} {...stroke} />
+        </>
+      )}
       {name === 'erase' && <Path d="M9 5h11v14H9l-6-7zM12 9.5l5 5M17 9.5l-5 5" {...stroke} />}
     </Svg>
   );

@@ -16,6 +16,7 @@ import { GameProvider, useGame } from '@/game/GameContext';
 import { CharadesProvider } from '@/game/charades/CharadesContext';
 import { NumberProvider } from '@/game/number/NumberContext';
 import { RajaProvider } from '@/game/raja/RajaContext';
+import { TrainProvider } from '@/game/train/TrainContext';
 import { colors } from '@/theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -55,6 +56,8 @@ function RootStack() {
       <Stack.Screen name="charades/play" options={{ gestureEnabled: false }} />
       <Stack.Screen name="number/setup" />
       <Stack.Screen name="number/play" options={{ gestureEnabled: false }} />
+      <Stack.Screen name="train/setup" />
+      <Stack.Screen name="train/play" options={{ gestureEnabled: false }} />
       <Stack.Screen name="how-to-play" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
     </Stack>
   );
@@ -67,8 +70,10 @@ export default function RootLayout() {
         <RajaProvider>
           <CharadesProvider>
             <NumberProvider>
-              <StatusBar style="dark" />
-              <RootStack />
+              <TrainProvider>
+                <StatusBar style="dark" />
+                <RootStack />
+              </TrainProvider>
             </NumberProvider>
           </CharadesProvider>
         </RajaProvider>

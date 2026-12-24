@@ -9,6 +9,7 @@ import { useGame } from '@/game/GameContext';
 import { charadesStrings } from '@/i18n/charades';
 import { numberStrings } from '@/i18n/number';
 import { rajaStrings } from '@/i18n/raja';
+import { trainStrings } from '@/i18n/train';
 import type { Lang } from '@/i18n/strings';
 import { colors, radius } from '@/theme';
 
@@ -18,6 +19,7 @@ export default function Home() {
   const r = rajaStrings[lang];
   const c = charadesStrings[lang];
   const n = numberStrings[lang];
+  const w = trainStrings[lang];
 
   return (
     <Screen>
@@ -115,28 +117,28 @@ export default function Home() {
           </View>
         </View>
 
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${n.title}. ${n.desc}. ${n.meta}`}
-          onPress={() => router.push('/number/setup')}
-          style={({ pressed }) => [styles.puzzle, pressed && styles.pressed]}
-        >
-          <View style={[styles.tileIcon, { marginBottom: 0 }]}>
-            <Icon name="lock" size={26} color={colors.ink} strokeWidth={2} />
-          </View>
-          <View style={{ flex: 1, gap: 2 }}>
-            <T font="display" size={19} color={colors.ink} style={{ lineHeight: 25 }}>
-              {n.title}
-            </T>
-            <T size={13} color={colors.ink} style={{ lineHeight: 18 }}>
-              {n.desc}
-            </T>
-            <T font="bodySemi" size={12} color={colors.ink} style={{ lineHeight: 17 }}>
-              {`${n.meta} · ${t.soloOk}`}
-            </T>
-          </View>
-          <Icon name="chevron" size={20} color={colors.ink} strokeWidth={2.6} />
-        </Pressable>
+        <View style={styles.tiles}>
+          <GameTile
+            icon="lock"
+            bg={colors.blue}
+            edge="#5FB4E8"
+            title={n.title}
+            meta={n.meta}
+            solo={t.soloOk}
+            desc={n.desc}
+            onPress={() => router.push('/number/setup')}
+          />
+          <GameTile
+            icon="train"
+            bg={colors.pink}
+            edge="#E0698D"
+            title={w.title}
+            meta={w.meta}
+            solo={t.soloOk}
+            desc={w.desc}
+            onPress={() => router.push('/train/setup')}
+          />
+        </View>
 
         <Pressable
           accessibilityRole="button"
@@ -302,7 +304,7 @@ const styles = StyleSheet.create({
   tiles: { flexDirection: 'row', gap: 12 },
   tile: {
     flex: 1,
-    minHeight: 178,
+    minHeight: 168,
     borderRadius: radius.lg,
     borderBottomWidth: 5,
     padding: 14,
@@ -329,16 +331,6 @@ const styles = StyleSheet.create({
   },
   sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   newChip: { backgroundColor: colors.teal, paddingHorizontal: 10, paddingVertical: 2, borderRadius: radius.pill },
-  puzzle: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    padding: 14,
-    borderRadius: radius.lg,
-    borderBottomWidth: 5,
-    borderColor: '#5FB4E8',
-    backgroundColor: colors.blue,
-  },
   soloRow: {
     flexDirection: 'row',
     alignItems: 'center',
