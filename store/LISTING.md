@@ -129,7 +129,7 @@ Also: clearer Bangla text throughout the app.
 | --- | --- | --- |
 | App icon | `icon-512.png` | 512 × 512, PNG with alpha |
 | Feature graphic | `feature-graphic.png` | 1024 × 500, PNG without alpha |
-| Phone screenshots | `screenshot-1-home.png` … `screenshot-6-setup.png` | 1080 × 1920 each |
+| Phone screenshots | `screenshot-1-home.png` … `screenshot-8-i-solo.png` | 1080 × 1920 each |
 
 Use the same graphics for the English listing.
 
