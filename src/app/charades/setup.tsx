@@ -176,6 +176,7 @@ export default function CharadesSetup() {
                   label={cat.name[lang]}
                   selected={categoryIds.includes(cat.id)}
                   onPress={() => toggleCategory(cat.id)}
+                  twoLines
                   style={styles.grid3Item}
                 />
               ))}

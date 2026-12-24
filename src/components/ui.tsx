@@ -173,12 +173,15 @@ export function Choice({
   selected,
   onPress,
   tone = 'marigold',
+  twoLines,
   style,
 }: {
   label: string;
   selected: boolean;
   onPress: () => void;
   tone?: 'marigold' | 'coral';
+  /** For grids of longer names: slightly smaller text that may take a second line. */
+  twoLines?: boolean;
   style?: StyleProp<ViewStyle>;
 }) {
   const selectedBox: ViewStyle =
@@ -195,9 +198,10 @@ export function Choice({
     >
       <T
         font={selected ? 'bodyBold' : 'bodySemi'}
-        size={16}
+        size={twoLines ? 15 : 16}
+        style={twoLines ? { lineHeight: 19, textAlign: 'center' } : undefined}
         color={selected && tone === 'marigold' ? colors.ink : selected ? colors.text : colors.textSoft}
-        numberOfLines={1}
+        numberOfLines={twoLines ? 2 : 1}
         adjustsFontSizeToFit
       >
         {label}
@@ -246,6 +250,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 8,
+    paddingHorizontal: 6,
   },
 });

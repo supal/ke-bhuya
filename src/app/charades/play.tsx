@@ -153,6 +153,7 @@ function CardPhase({ game, c, lang, onQuit }: PhaseProps) {
           label={c.startActing}
           icon="play"
           height={56}
+          labelSize={17}
           onPress={() => {
             Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {});
             dispatch({ type: 'startActing' });
@@ -352,6 +353,7 @@ function TurnResultPhase({ game, c, lang, onQuit }: PhaseProps) {
           label={last ? c.seeWinner : c.giveNext(nextActor)}
           icon="arrow"
           height={56}
+          labelSize={17}
           onPress={() => dispatch({ type: 'nextTurn' })}
           style={{ flex: 2 }}
         />

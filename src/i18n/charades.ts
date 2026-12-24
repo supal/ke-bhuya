@@ -55,7 +55,7 @@ export const charadesStrings = {
     roundOf: (r: number, n: number) => `রাউন্ড ${num(r, 'bn')} / ${num(n, 'bn')}`,
     nextUp: (team: string) => `পরের পালা · ${team}`,
     actorIs: (name: string | null) => (name ? `অভিনেতা: ${name}` : 'দলের একজন অভিনেতা বেছে নাও'),
-    giveNext: (name: string | null) => (name ? `${name}কে দাও` : 'পরের দলকে দাও'),
+    giveNext: (name: string | null) => (name ? `${name}কে দাও` : 'পরের দল'),
     endGame: 'খেলা শেষ',
     seeWinner: 'ফলাফল দেখো',
 

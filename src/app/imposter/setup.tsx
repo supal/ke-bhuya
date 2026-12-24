@@ -265,6 +265,7 @@ export default function Setup() {
                   label={c.name[lang]}
                   selected={categoryIds.includes(c.id)}
                   onPress={() => toggleCategory(c.id)}
+                  twoLines
                   style={styles.grid3Item}
                 />
               ))}
