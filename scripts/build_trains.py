@@ -51,15 +51,10 @@ def can_spell(word_tiles, bank):
 def decoys(word, prev, nxt, links, lang, level, pool, rng):
     t = tiles(word, lang)
     want = EXTRA[level] + (1 if len(t) <= 2 else 0)
-    shown = t[0] if level == "easy" else None
-    need = t[1:] if shown else t
     rivals = [w for w in links.get(prev, {}) if w != word and len(tiles(w, lang)) == len(t)]
-    if shown:
-        rivals = [w for w in rivals if tiles(w, lang)[0] == shown]
     for _ in range(300):
         extra = rng.sample([x for x in pool if x not in t], want)
-        bank = need + extra + ([shown] if shown else [])
-        if not any(can_spell(tiles(w, lang), bank) for w in rivals):
+        if not any(can_spell(tiles(w, lang), t + extra) for w in rivals):
             return extra
     raise SystemExit(f"no safe extra tiles for {word}")
 

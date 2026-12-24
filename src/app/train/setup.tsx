@@ -104,7 +104,7 @@ export default function TrainSetup() {
               ))}
             </View>
             <T size={14} color={colors.textMuted}>
-              {w.levelNote[level]}
+              {`${w.levelNote[level]} ${w.pointsNote}`}
             </T>
             {solo && myBest > 0 ? (
               <T font="bodySemi" size={15} color={colors.mintText}>

@@ -9,7 +9,7 @@ import type { Lang } from '@/i18n/strings';
  * finds the hidden words against the clock, then they swap.
  */
 export type TrainMode = 'solo' | 'duel';
-/** easy: 4 words, first letter shown. hard: 5 words, no letter shown. */
+/** easy: 4 words. hard: 5 words and more extra tiles. */
 export type TrainLevel = 'easy' | 'hard';
 export const TRAIN_LEVELS: TrainLevel[] = ['easy', 'hard'];
 export const RUN_LENGTH = 5;
@@ -22,7 +22,8 @@ export const MAX_TILES = 7;
 /** The two shown words can be longer, but still have to fit on a car. */
 const MAX_END_TILES = 10;
 
-export const POINTS = { clean: 10, helped: 5, bonus: 10 };
+/** A found word is worth `word`, less `letter` for each letter shown, never below 0. */
+export const POINTS = { word: 10, letter: 5, bonus: 10 };
 
 /** w: words as tiles; j: the joined phrases; x: extra tiles for each hidden word. */
 type RawTrain = { w: string[][]; j: string[]; x: string[][] };
@@ -120,20 +121,19 @@ export function pickTrains(lang: Lang, level: TrainLevel, seen: number[]): { ids
   return { ids, seen: [...before, ...ids] };
 }
 
-export function makeTrain(raw: RawTrain, level: TrainLevel): Train {
+export function makeTrain(raw: RawTrain): Train {
   return {
     words: raw.w,
     joined: raw.j,
-    banks: raw.w.slice(1, -1).map((w, i) => shuffle([...(level === 'easy' ? w.slice(1) : w), ...raw.x[i]])),
+    banks: raw.w.slice(1, -1).map((w, i) => shuffle([...w, ...raw.x[i]])),
   };
 }
 
-export const allTrains = (lang: Lang, level: TrainLevel) => DATA[lang][level].map((r) => makeTrain(r, level));
+export const allTrains = (lang: Lang, level: TrainLevel) => DATA[lang][level].map(makeTrain);
 
-/** Tiles the player still has to place: all of the word, or all but its first letter on Easy. */
+/** The letters of the word being spelled. */
 export function wantedTiles(state: SoloState): string[] {
-  const word = state.trains[state.index].words[state.car + 1];
-  return state.level === 'easy' ? word.slice(1) : word;
+  return state.trains[state.index].words[state.car + 1];
 }
 
 export function placedTiles(state: SoloState): string[] {
@@ -144,12 +144,15 @@ export function placedTiles(state: SoloState): string[] {
 export const isFull = (state: SoloState) => state.placed.length === wantedTiles(state).length;
 export const isRight = (state: SoloState) => placedTiles(state).join('|') === wantedTiles(state).join('|');
 
+/** What the word being spelled is worth now. Each letter shown takes some off. */
+export const wordWorth = (state: SoloState) => Math.max(0, POINTS.word - POINTS.letter * state.locked);
+
 function finishCar(state: SoloState, result: CarResult): SoloState {
   const results = [...state.results, result];
   const train = state.trains[state.index];
   const done = results.length === train.banks.length;
   const gained =
-    (result === 'clean' ? POINTS.clean : result === 'helped' ? POINTS.helped : 0) +
+    (result === 'skipped' ? 0 : wordWorth(state)) +
     (done && results.every((r) => r === 'clean') ? POINTS.bonus : 0);
   return {
     ...state,
@@ -226,7 +229,7 @@ function trainFromWords(written: string[], level: TrainLevel): Train {
     const count = (level === 'easy' ? 2 : 3) + (tiles.length <= 2 ? 1 : 0);
     return shuffle(pool.filter((x) => !tiles.includes(x))).slice(0, count);
   });
-  return makeTrain({ w: words, j: words.slice(1).map((x, i) => joinedPhrase(words[i], x)), x: extra }, level);
+  return makeTrain({ w: words, j: words.slice(1).map((x, i) => joinedPhrase(words[i], x)), x: extra });
 }
 
 /* Word cards: build a train by picking ------------------------------ */
@@ -345,7 +348,7 @@ export function trainReducer(state: TrainState | null, action: TrainAction): Tra
   if (action.type === 'startSolo') {
     return newRun(
       action.level,
-      action.ids.map((i) => makeTrain(DATA[action.lang][action.level][i], action.level)),
+      action.ids.map((i) => makeTrain(DATA[action.lang][action.level][i])),
     );
   }
   if (action.type === 'startDuel') {

@@ -25,6 +25,7 @@ import {
   TRAIN_WORDS,
   trainKey,
   wantedTiles,
+  wordWorth,
   wordText,
   type DuelState,
   type SoloState,
@@ -171,8 +172,7 @@ function Ride({ game, w, lang, onQuit, clock }: RideProps) {
           const prevKnown = i === 1 || i - 2 < game.results.length;
           const linked = i > 0 && solved && prevKnown;
           const tone: CarTone = given ? 'given' : solved ? (game.results[h] === 'skipped' ? 'skipped' : 'solved') : active ? 'active' : 'waiting';
-          const lead = game.level === 'easy' ? 1 : 0;
-          const shown = active ? [...tiles.slice(0, lead), ...placedTiles(game)] : tiles.slice(0, lead);
+          const shown = active ? placedTiles(game) : [];
           return (
             <View key={i}>
               {i > 0 ? <Link phrase={linked ? train.joined[i - 1] : undefined} height={small ? 18 : 22} /> : null}
@@ -180,7 +180,7 @@ function Ride({ game, w, lang, onQuit, clock }: RideProps) {
                 <CarWord word={wordText(tiles)} tone={tone} height={carH} />
               ) : (
                 <Car tone={tone} height={carH} label={`${w.hiddenWord(tiles.length)}: ${tiles.map((_, k) => shown[k] ?? w.empty).join(' ')}`}>
-                  <Blanks tiles={shown} total={tiles.length} fixed={lead + (active ? game.locked : 0)} wrong={active && wrong} height={small ? 30 : 38} />
+                  <Blanks tiles={shown} total={tiles.length} fixed={active ? game.locked : 0} wrong={active && wrong} height={small ? 30 : 38} />
                 </Car>
               )}
             </View>
@@ -220,9 +220,9 @@ function Ride({ game, w, lang, onQuit, clock }: RideProps) {
               height={48}
               disabled={wrong || game.placed.length <= game.locked}
               onPress={() => dispatch({ type: 'erase' })}
-              style={{ width: 64 }}
+              style={{ width: 54 }}
             />
-            <Button label={w.hint} icon="bulb" variant="ghost" height={48} disabled={wrong} onPress={() => dispatch({ type: 'hint' })} style={{ flex: 1.5 }} />
+            <Button label={w.hint(Math.min(POINTS.letter, wordWorth(game)))} variant="ghost" height={48} disabled={wrong} onPress={() => dispatch({ type: 'hint' })} style={{ flex: 1.75 }} />
             <Button label={w.skip} variant="ghost" height={48} disabled={wrong} onPress={() => dispatch({ type: 'skip' })} style={{ flex: 1 }} />
           </View>
         </>
