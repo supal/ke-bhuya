@@ -44,9 +44,11 @@ Character limits: app name 30, short description 80, full description 4000.
 
 আড্ডা, পিকনিক, ঈদের ছুটি, বিয়ে বাড়ি বা লম্বা জার্নি — যেকোনো জমায়েতে জমে যাবে কে ভুয়া?
 
-আরও দুটি খেলা সাথে:
+আরও চারটি খেলা সাথে:
 • রাজা-মন্ত্রী-চোর-পুলিশ — চিরকুট টানো, রাজার হুকুমে চোর ধরো (৪ জন)
 • ডাম্ব শারাডস — দলে দলে অভিনয়: প্রবাদ, কাজকর্ম, প্রাণী আর আরও
+• গোপন নম্বর — ৪ অঙ্কের লুকানো নম্বর সূত্র দেখে বের করো (একা বা ২ জন)
+• শব্দের ট্রেন — চা বাগান, বাগানবাড়ি, বাড়িভাড়া: শব্দের সাথে শব্দ জুড়ে ট্রেন বানাও (একা বা ২ জন)
 ```
 
 ---
@@ -89,9 +91,34 @@ Features
 
 Perfect for adda, picnics, Eid holidays, weddings and long journeys.
 
-Two more games included:
+Four more games included:
 • King, Minister, Thief, Police: draw secret slips and catch the thief (4 players)
 • Dumb Charades: team acting game with proverbs, actions, animals and more
+• Secret Number: crack a hidden 4-digit number from the clues (solo or 2 players)
+• Word Train: link words like tennis court, courtroom, room heater (solo or 2 players)
+```
+
+---
+
+## What's new: 1.4.0 (500 characters at most per language)
+
+Paste into the release's "Release notes" box as it is, tags included.
+
+```
+<bn-BD>
+দুটি নতুন খেলা!
+• গোপন নম্বর: ৪ অঙ্কের লুকানো নম্বর সূত্র দেখে বের করো
+• শব্দের ট্রেন: শব্দের সাথে শব্দ জুড়ে ট্রেন বানাও
+দুটোই একা বা দুজনে খেলা যায়।
+আরও আছে: ছোট লেখায় আরও স্পষ্ট বাংলা ফন্ট।
+</bn-BD>
+<en-US>
+Two new games!
+• Secret Number: crack a hidden 4-digit number from the clues
+• Word Train: link word to word and build a train
+Play both solo or with a friend.
+Also: clearer Bangla text throughout the app.
+</en-US>
 ```
 
 ---
