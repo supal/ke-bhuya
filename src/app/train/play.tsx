@@ -222,8 +222,8 @@ function Ride({ game, w, lang, onQuit, clock }: RideProps) {
               onPress={() => dispatch({ type: 'erase' })}
               style={{ width: 54 }}
             />
-            <Button label={w.hint(Math.min(POINTS.letter, wordWorth(game)))} variant="ghost" height={48} disabled={wrong} onPress={() => dispatch({ type: 'hint' })} style={{ flex: 1.75 }} />
-            <Button label={w.skip} variant="ghost" height={48} disabled={wrong} onPress={() => dispatch({ type: 'skip' })} style={{ flex: 1 }} />
+            <Button label={w.hint(Math.min(POINTS.letter, wordWorth(game)))} variant="ghost" height={48} labelSize={15} disabled={wrong} onPress={() => dispatch({ type: 'hint' })} style={{ flex: 1.75 }} />
+            <Button label={w.skip} variant="ghost" height={48} labelSize={15} disabled={wrong} onPress={() => dispatch({ type: 'skip' })} style={{ flex: 1 }} />
           </View>
         </>
       )}

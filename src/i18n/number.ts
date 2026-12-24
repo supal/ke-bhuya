@@ -7,8 +7,6 @@ export const numberStrings = {
   bn: {
     title: 'গোপন নম্বর',
     desc: '৪টা অঙ্ক লুকানো আছে, সূত্র দেখে বের করো',
-    puzzles: 'ধাঁধা',
-    isNew: 'নতুন',
     meta: '১–২ জন',
 
     modeTitle: 'কীভাবে খেলবে?',
@@ -84,8 +82,6 @@ export const numberStrings = {
   en: {
     title: 'Secret Number',
     desc: 'Four hidden digits. Follow the clues to crack them',
-    puzzles: 'Puzzles',
-    isNew: 'New',
     meta: '1–2 players',
 
     modeTitle: 'How will you play?',

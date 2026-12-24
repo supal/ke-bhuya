@@ -493,7 +493,7 @@ function ResultPhase({ game, t, lang, onQuit, onEnd }: PhaseProps & { onEnd: () 
       </ScrollView>
 
       <View style={styles.row2}>
-        <Button label={t.endGame} variant="ghost" height={56} onPress={onEnd} style={{ flex: 1 }} />
+        <Button label={t.endGame} variant="ghost" height={56} labelSize={15} onPress={onEnd} style={{ flex: 1 }} />
         <Button
           label={t.nextRound}
           icon="arrow"

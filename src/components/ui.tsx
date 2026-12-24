@@ -84,6 +84,7 @@ export function Button({
   icon,
   disabled,
   height = 60,
+  labelSize,
   style,
   accessibilityLabel,
 }: {
@@ -93,6 +94,8 @@ export function Button({
   icon?: IconName;
   disabled?: boolean;
   height?: number;
+  /** Smaller text for buttons that share a row. */
+  labelSize?: number;
   style?: StyleProp<ViewStyle>;
   accessibilityLabel?: string;
 }) {
@@ -119,7 +122,7 @@ export function Button({
       {label ? (
         <T
           font={variant === 'ghost' ? 'bodyBold' : 'display'}
-          size={variant === 'ghost' ? 17 : label.length > 20 ? 17 : 20}
+          size={labelSize ?? (variant === 'ghost' ? 17 : label.length > 20 ? 17 : 20)}
           color={v.text}
           style={circled ? { flexShrink: 1 } : undefined}
           numberOfLines={2}

@@ -131,7 +131,7 @@ function CardPhase({ game, c, lang, onQuit }: PhaseProps) {
         <T size={15} color={colors.textMuted} style={{ marginTop: 6 }}>
           {c.actor}
         </T>
-        <T font="display" size={34} color={colors.accent} style={{ lineHeight: 44 }} numberOfLines={1}>
+        <T font="display" size={34} color={colors.accent} style={{ lineHeight: 44 }} numberOfLines={1} adjustsFontSizeToFit>
           {actor ?? c.anyActor}
         </T>
       </View>
@@ -347,7 +347,7 @@ function TurnResultPhase({ game, c, lang, onQuit }: PhaseProps) {
       </ScrollView>
 
       <View style={sharedStyles.row2}>
-        <Button label={c.endGame} variant="ghost" height={56} onPress={onQuit} style={{ flex: 1 }} />
+        <Button label={c.endGame} variant="ghost" height={56} labelSize={15} onPress={onQuit} style={{ flex: 1 }} />
         <Button
           label={last ? c.seeWinner : c.giveNext(nextActor)}
           icon="arrow"

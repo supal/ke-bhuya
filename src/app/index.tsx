@@ -70,13 +70,12 @@ export default function Home() {
               <T font="bodySemi" size={13} color={colors.onAccent}>
                 {t.playersRange}
               </T>
-              <T size={13} color="#E6DEFF">
-                ·
-              </T>
-              <Icon name="robot" size={15} color={colors.onAccent} strokeWidth={2.2} />
-              <T font="bodySemi" size={13} color={colors.onAccent}>
-                {t.soloOk}
-              </T>
+              <View style={styles.heroSolo}>
+                <Icon name="robot" size={15} color={colors.onAccent} strokeWidth={2.2} />
+                <T font="bodySemi" size={13} color={colors.onAccent}>
+                  {t.soloOk}
+                </T>
+              </View>
             </View>
             <View style={styles.heroGo}>
               <Icon name="arrow" size={22} color={colors.accent} strokeWidth={2.6} />
@@ -104,17 +103,6 @@ export default function Home() {
             desc={c.desc}
             onPress={() => router.push('/charades/setup')}
           />
-        </View>
-
-        <View style={styles.sectionHead}>
-          <T font="displayBold" size={20} color={colors.text}>
-            {n.puzzles}
-          </T>
-          <View style={styles.newChip}>
-            <T font="bodyBold" size={12} color={colors.ink}>
-              {n.isNew}
-            </T>
-          </View>
         </View>
 
         <View style={styles.tiles}>
@@ -292,7 +280,8 @@ const styles = StyleSheet.create({
   },
   heroBody: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   heroFoot: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
-  heroMeta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6, flex: 1 },
+  heroMeta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', columnGap: 12, flex: 1 },
+  heroSolo: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   heroGo: {
     width: 46,
     height: 46,
@@ -329,8 +318,6 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     backgroundColor: 'rgba(255,255,255,0.6)',
   },
-  sectionHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  newChip: { backgroundColor: colors.teal, paddingHorizontal: 10, paddingVertical: 2, borderRadius: radius.pill },
   soloRow: {
     flexDirection: 'row',
     alignItems: 'center',

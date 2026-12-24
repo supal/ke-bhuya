@@ -37,10 +37,10 @@ export const colors = {
 export const fonts = {
   display: 'BalooDa2_800ExtraBold',
   displayBold: 'BalooDa2_700Bold',
-  body: 'HindSiliguri_400Regular',
-  bodyMedium: 'HindSiliguri_500Medium',
-  bodySemi: 'HindSiliguri_600SemiBold',
-  bodyBold: 'HindSiliguri_700Bold',
+  body: 'NotoSansBengali_400Regular',
+  bodyMedium: 'NotoSansBengali_500Medium',
+  bodySemi: 'NotoSansBengali_600SemiBold',
+  bodyBold: 'NotoSansBengali_700Bold',
 } as const;
 
 export const radius = { sm: 14, md: 18, lg: 24, xl: 32, pill: 999 } as const;

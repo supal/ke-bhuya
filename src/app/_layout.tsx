@@ -1,10 +1,10 @@
-import { BalooDa2_700Bold, BalooDa2_800ExtraBold } from '@expo-google-fonts/baloo-da-2';
-import {
-  HindSiliguri_400Regular,
-  HindSiliguri_500Medium,
-  HindSiliguri_600SemiBold,
-  HindSiliguri_700Bold,
-} from '@expo-google-fonts/hind-siliguri';
+// One file per weight: importing the package's index would bundle every weight.
+import { BalooDa2_700Bold } from '@expo-google-fonts/baloo-da-2/700Bold';
+import { BalooDa2_800ExtraBold } from '@expo-google-fonts/baloo-da-2/800ExtraBold';
+import { NotoSansBengali_400Regular } from '@expo-google-fonts/noto-sans-bengali/400Regular';
+import { NotoSansBengali_500Medium } from '@expo-google-fonts/noto-sans-bengali/500Medium';
+import { NotoSansBengali_600SemiBold } from '@expo-google-fonts/noto-sans-bengali/600SemiBold';
+import { NotoSansBengali_700Bold } from '@expo-google-fonts/noto-sans-bengali/700Bold';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
@@ -26,10 +26,10 @@ function RootStack() {
   const [fontsLoaded, fontError] = useFonts({
     BalooDa2_700Bold,
     BalooDa2_800ExtraBold,
-    HindSiliguri_400Regular,
-    HindSiliguri_500Medium,
-    HindSiliguri_600SemiBold,
-    HindSiliguri_700Bold,
+    NotoSansBengali_400Regular,
+    NotoSansBengali_500Medium,
+    NotoSansBengali_600SemiBold,
+    NotoSansBengali_700Bold,
   });
   const loaded = ready && (fontsLoaded || !!fontError);
 
