@@ -2,7 +2,8 @@
 
 Each train is a path of words where every neighbour pair is a real link. For
 each hidden word it also picks a few extra tiles, checked so the tiles can't
-spell a different word that would fit just as well.
+spell a different word that would fit just as well. The links go in too: the
+duel offers them as cards to build a train from.
 
 Run: python3 scripts/build_trains.py [--print]
 """
@@ -108,7 +109,9 @@ def main():
     for lang, text in (("bn", BN), ("en", EN)):
         links = parse(text, lang)
         rng = random.Random(2026)
-        data[lang] = {"easy": build(links, lang, "easy", rng), "hard": build(links, lang, "hard", rng)}
+        data[lang] = {"easy": build(links, lang, "easy", rng), "hard": build(links, lang, "hard", rng),
+                      # "+b" is written together with the word before it, as in train_links.py.
+                      "links": {a: [("" if " " in label else "+") + b for b, label in to.items()] for a, to in links.items()}}
         print(lang, "links", sum(map(len, links.values())), file=sys.stderr)
     out = Path(__file__).parent.parent / "src/data/trains.json"
     out.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")

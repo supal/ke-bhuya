@@ -26,8 +26,11 @@ export const POINTS = { clean: 10, helped: 5, bonus: 10 };
 
 /** w: words as tiles; j: the joined phrases; x: extra tiles for each hidden word. */
 type RawTrain = { w: string[][]; j: string[]; x: string[][] };
-type LangData = Record<TrainLevel, RawTrain[]>;
-const DATA = data as Record<Lang, LangData>;
+type LangData = Record<TrainLevel, RawTrain[]> & {
+  /** The words that can follow each word; a leading + means they are written together. */
+  links: Record<string, string[]>;
+};
+const DATA = data as unknown as Record<Lang, LangData>;
 
 export type CarResult = 'clean' | 'helped' | 'skipped';
 export type Train = {
@@ -203,21 +206,17 @@ export function checkWords(words: string[]): { index: number; problem: WordProbl
   return null;
 }
 
-const everyTrain = [DATA.bn, DATA.en].flatMap((d) => [...d.easy, ...d.hard]);
 const TILE_POOL = {
   bn: [...new Set([...DATA.bn.easy, ...DATA.bn.hard].flatMap((t) => t.w.flat()))],
   en: 'ABCDEFGHIKLMNOPRSTUWY'.split(''),
 };
 
-/** How two words are written together, if the built-in list knows the pair. */
+/** How two words are written together. A pair the list doesn't know is written apart. */
 function joinedPhrase(a: string[], b: string[]) {
-  const [x, y] = [a.join(''), b.join('')];
-  for (const t of everyTrain) {
-    const i = t.w.findIndex((w, k) => w.join('') === x && t.w[k + 1]?.join('') === y);
-    if (i >= 0) return t.j[i];
-  }
-  const second = wordText(b);
-  return `${wordText(a)} ${/^[A-Z]/.test(second) ? second.toLowerCase() : second}`;
+  const english = /^[A-Z]/.test(a[0]) && /^[A-Z]/.test(b[0]);
+  const [x, y] = english ? [a.join('').toLowerCase(), b.join('').toLowerCase()] : [a.join(''), b.join('')];
+  const known = DATA[english ? 'en' : 'bn'].links[x];
+  return wordText(a) + (known?.includes(`+${y}`) ? '' : ' ') + y;
 }
 
 function trainFromWords(written: string[], level: TrainLevel): Train {
@@ -230,10 +229,51 @@ function trainFromWords(written: string[], level: TrainLevel): Train {
   return makeTrain({ w: words, j: words.slice(1).map((x, i) => joinedPhrase(words[i], x)), x: extra }, level);
 }
 
-/** A ready-made train, for a player who can't think of one. */
-export function suggestWords(lang: Lang, level: TrainLevel): string[] {
-  return shuffle(DATA[lang][level])[0].w.map(wordText);
+/* Word cards: build a train by picking ------------------------------ */
+
+/** Words that can go after `chosen` in a train of `count` words. */
+function followers(lang: Lang, chosen: string[], count: number) {
+  const hidden = chosen.length + 1 < count;
+  return (DATA[lang].links[chosen[chosen.length - 1]] ?? [])
+    .map((x) => x.replace('+', ''))
+    .filter((x) => {
+      if (chosen.includes(x)) return false;
+      const size = splitWord(x)?.length ?? 0;
+      return !hidden || (size >= MIN_TILES && size <= MAX_TILES);
+    });
 }
+
+/** Can the train be finished with a real choice (2+ cards) at every step, bar `slack` of them? */
+function hasChoice(lang: Lang, chosen: string[], count: number, slack: number): boolean {
+  if (chosen.length === count) return true;
+  const next = followers(lang, chosen, count);
+  if (next.filter((x) => hasChoice(lang, [...chosen, x], count, slack)).length >= 2) return true;
+  return slack > 0 && next.some((x) => hasChoice(lang, [...chosen, x], count, slack - 1));
+}
+
+/**
+ * The cards to offer next: every one pairs with the last word and leads to a
+ * full train. Easy always has two or more; Hard may have one step with a single card.
+ */
+export function cardsFor(lang: Lang, level: TrainLevel, chosen: string[]): string[] {
+  const count = TRAIN_WORDS[level];
+  let slack = level === 'hard' ? 1 : 0;
+  if (chosen.length >= count) return [];
+  if (chosen.length === 0) return Object.keys(DATA[lang].links).filter((x) => hasChoice(lang, [x], count, slack));
+  for (let i = 1; ; i++) {
+    const path = chosen.slice(0, i);
+    const next = followers(lang, path, count);
+    let offer = next.filter((x) => hasChoice(lang, [...path, x], count, slack));
+    if (offer.length < 2 && slack > 0) {
+      slack -= 1;
+      offer = next.filter((x) => hasChoice(lang, [...path, x], count, slack));
+    }
+    if (i === chosen.length) return offer;
+  }
+}
+
+/** A card's text: English words get a capital. */
+export const cardText = (word: string) => word[0].toUpperCase() + word.slice(1);
 
 /* Duel ------------------------------------------------------------- */
 

@@ -6,7 +6,7 @@ A collection of Bangla pass-and-play party games for Android, built with Expo (R
 - **রাজা-মন্ত্রী-চোর-পুলিশ:** 4 players draw secret slips. The Raja reveals himself, then the Police (or Mantri) must find the thief. Points are editable.
 - **ডাম্ব শারাডস (Dumb Charades):** 2–4 teams. The actor sees a prompt (proverbs, actions, animals, jobs, food, places) and acts it out against the clock.
 - **গোপন নম্বর (Secret Number):** crack a hidden 4-digit number from the clues on each guess, solo against the computer or as a two-player duel. Easy marks every digit (8 tries); Hard only gives the counts (10 tries).
-- **শব্দের ট্রেন (Word Train):** neighbouring words join into a phrase (tennis court, courtroom, room heater). Solo: spell the hidden cars from tiles. Duel: one player writes a train, the other finds the hidden words against the clock, then they swap. Word links live in `scripts/train_links.py`; run `python3 scripts/build_trains.py` after editing them.
+- **শব্দের ট্রেন (Word Train):** neighbouring words join into a phrase (tennis court, courtroom, room heater). Solo: spell the hidden cars from tiles. Duel: one player builds a train from word cards (or types one), the other finds the hidden words against the clock, then they swap. Word links live in `scripts/train_links.py`; run `python3 scripts/build_trains.py` after editing them.
 
 - One phone, 3–12 players, works fully offline
 - Play solo: computer players can take any seat in Imposter and রাজা-মন্ত্রী-চোর-পুলিশ, alone or mixed with people, at easy, medium or hard

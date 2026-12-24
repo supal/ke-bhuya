@@ -2,15 +2,18 @@ import * as Haptics from 'expo-haptics';
 import { useKeepAwake } from 'expo-keep-awake';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState, type ComponentRef } from 'react';
-import { KeyboardAvoidingView, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 
 import { Avatar } from '@/components/avatars';
 import { sharedStyles, TopBar, useCountdown, useQuitGuard, VersusCards } from '@/components/game';
 import { Icon } from '@/components/Icon';
 import { Blanks, Car, CarWord, Link, TileBank, type CarTone } from '@/components/train';
 import { Button, Screen, T } from '@/components/ui';
+import { shuffle } from '@/game/engine';
 import { useGame } from '@/game/GameContext';
 import {
+  cardsFor,
+  cardText,
   checkWords,
   duelWinner,
   finderIndex,
@@ -19,7 +22,6 @@ import {
   placedTiles,
   POINTS,
   setterIndex,
-  suggestWords,
   TRAIN_WORDS,
   trainKey,
   wantedTiles,
@@ -255,12 +257,142 @@ function SoloFinal({ game, w, lang, onHome }: SoloProps) {
   );
 }
 
-/* Duel: write the train --------------------------------------------- */
+/* Duel: build the train, from cards or by typing --------------------- */
 
-function SetPhase({ game, w, lang, onQuit }: DuelProps) {
+const CARDS_SHOWN = 6;
+
+function SetPhase(props: DuelProps) {
+  const [typing, setTyping] = useState(false);
+  const [start, setStart] = useState<string[]>([]);
+  if (typing) return <TypeTrain {...props} start={start} onCards={() => setTyping(false)} />;
+  return (
+    <PickTrain
+      {...props}
+      onType={(words) => {
+        setStart(words);
+        setTyping(true);
+      }}
+    />
+  );
+}
+
+function SetHead({ game, title, sub }: { game: DuelState; title: string; sub: string }) {
+  return (
+    <View style={styles.setHead}>
+      <Avatar index={setterIndex(game)} bot={false} size={48} />
+      <View style={{ flex: 1 }}>
+        <T font="display" size={24} color={colors.accentDark} style={{ lineHeight: 34 }} accessibilityRole="header">
+          {title}
+        </T>
+        <T size={14} color={colors.textMuted}>
+          {sub}
+        </T>
+      </View>
+    </View>
+  );
+}
+
+function PickTrain({ game, w, lang, onQuit, onType }: DuelProps & { onType: (words: string[]) => void }) {
+  const { dispatch } = useTrain();
+  const small = useWindowDimensions().height < 740;
+  const count = TRAIN_WORDS[game.level];
+  const [words, setWords] = useState<string[]>([]);
+  const [deck, setDeck] = useState(() => shuffle(cardsFor(lang, game.level, [])));
+  const [page, setPage] = useState(0);
+  const setter = setterIndex(game);
+  const other = game.players[finderIndex(game)];
+  const full = words.length === count;
+  const cards = deck.slice(page * CARDS_SHOWN, (page + 1) * CARDS_SHOWN);
+
+  function choose(next: string[]) {
+    Haptics.selectionAsync().catch(() => {});
+    setWords(next);
+    setDeck(shuffle(cardsFor(lang, game.level, next)));
+    setPage(0);
+  }
+
+  return (
+    <Screen style={{ gap: 10 }}>
+      <TopBar label={w.roundOf(game.round, game.totalRounds)} onQuit={onQuit} />
+      <SetHead game={game} title={w.setTitle(game.players[setter])} sub={w.setSub(other)} />
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 4 }} showsVerticalScrollIndicator={false}>
+        {Array.from({ length: count }, (_, i) => {
+          const hidden = i > 0 && i < count - 1;
+          const word = words[i];
+          return (
+            <View key={i}>
+              {i > 0 ? <Link height={small ? 12 : 18} /> : null}
+              <Car
+                tone={word ? (hidden ? 'skipped' : 'given') : i === words.length ? 'active' : 'waiting'}
+                height={small ? 34 : 46}
+                label={`${w.wordN(i + 1)}, ${hidden ? w.willHide : w.willShow}: ${word ? cardText(word) : w.empty}`}
+              >
+                {word ? (
+                  <T font="display" size={small ? 19 : 22} color={hidden ? colors.ink : colors.onAccent} style={{ lineHeight: small ? 26 : 32 }}>
+                    {cardText(word)}
+                  </T>
+                ) : (
+                  <T font="bodySemi" size={13} color={colors.textMuted}>
+                    {hidden ? w.willHide : w.willShow}
+                  </T>
+                )}
+              </Car>
+            </View>
+          );
+        })}
+      </ScrollView>
+
+      <T font="bodyBold" size={16} color={full ? colors.mintText : colors.text} style={sharedStyles.center} accessibilityLiveRegion="polite">
+        {full ? w.trainReady : words.length ? w.pickNext(cardText(words[words.length - 1])) : w.pickFirst}
+      </T>
+      {full ? null : (
+        <View style={styles.cards}>
+          {cards.map((x) => (
+            <Pressable
+              key={x}
+              accessibilityRole="button"
+              accessibilityLabel={cardText(x)}
+              onPress={() => choose([...words, x])}
+              style={({ pressed }) => [styles.card, pressed && { opacity: 0.75, transform: [{ scale: 0.97 }] }]}
+            >
+              <T font="displayBold" size={18} style={{ lineHeight: 28 }} numberOfLines={1} adjustsFontSizeToFit>
+                {cardText(x)}
+              </T>
+            </Pressable>
+          ))}
+        </View>
+      )}
+      <View style={sharedStyles.row2}>
+        <Button
+          label=""
+          accessibilityLabel={w.undo}
+          icon="erase"
+          variant="ghost"
+          height={46}
+          disabled={!words.length}
+          onPress={() => choose(words.slice(0, -1))}
+          style={{ width: 60 }}
+        />
+        {deck.length > CARDS_SHOWN ? (
+          <Button
+            label={w.otherCards}
+            variant="ghost"
+            height={46}
+            onPress={() => setPage((page + 1) * CARDS_SHOWN >= deck.length ? 0 : page + 1)}
+            style={{ flex: 1 }}
+          />
+        ) : null}
+        <Button label={w.typeOwn} variant="ghost" height={46} onPress={() => onType(words.map(cardText))} style={{ flex: 1 }} />
+      </View>
+      <Button label={w.setBtn(other)} icon="arrow" disabled={!full} onPress={() => dispatch({ type: 'setWords', words })} />
+    </Screen>
+  );
+}
+
+function TypeTrain({ game, w, onQuit, start, onCards }: DuelProps & { start: string[]; onCards: () => void }) {
   const { dispatch } = useTrain();
   const count = TRAIN_WORDS[game.level];
-  const [words, setWords] = useState<string[]>(() => Array.from({ length: count }, () => ''));
+  const [words, setWords] = useState<string[]>(() => Array.from({ length: count }, (_, i) => start[i] ?? ''));
   const [error, setError] = useState<{ index: number; text: string } | null>(null);
   const inputs = useRef<(ComponentRef<typeof TextInput> | null)[]>([]);
   const setter = setterIndex(game);
@@ -278,17 +410,7 @@ function SetPhase({ game, w, lang, onQuit }: DuelProps) {
       <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
         <TopBar label={w.roundOf(game.round, game.totalRounds)} onQuit={onQuit} />
         <ScrollView contentContainerStyle={styles.setBody} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          <View style={styles.setHead}>
-            <Avatar index={setter} bot={false} size={52} />
-            <View style={{ flex: 1 }}>
-              <T font="display" size={24} color={colors.accentDark} style={{ lineHeight: 34 }} accessibilityRole="header">
-                {w.setTitle(game.players[setter])}
-              </T>
-              <T size={14} color={colors.textMuted}>
-                {w.setSub(other)}
-              </T>
-            </View>
-          </View>
+          <SetHead game={game} title={w.setTitle(game.players[setter])} sub={w.typeSub(other)} />
           {words.map((word, i) => {
             const hidden = i > 0 && i < count - 1;
             const bad = error?.index === i;
@@ -329,16 +451,7 @@ function SetPhase({ game, w, lang, onQuit }: DuelProps) {
               </View>
             );
           })}
-          <Button
-            label={w.suggest}
-            icon="refresh"
-            variant="ghost"
-            height={48}
-            onPress={() => {
-              setWords(suggestWords(lang, game.level));
-              setError(null);
-            }}
-          />
+          <Button label={w.useCards} variant="ghost" height={48} onPress={onCards} />
         </ScrollView>
         <Button label={w.setBtn(other)} icon="arrow" onPress={submit} style={{ marginTop: 10 }} />
       </KeyboardAvoidingView>
@@ -518,6 +631,19 @@ const styles = StyleSheet.create({
   clockTrack: { flex: 1, height: 12, borderRadius: 6, backgroundColor: '#E3DEF7', overflow: 'hidden' },
   clockFill: { height: 12, borderRadius: 6, backgroundColor: colors.mint },
   clockText: { minWidth: 52, textAlign: 'right', lineHeight: 26 },
+  cards: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
+  card: {
+    width: '31.5%',
+    height: 52,
+    paddingHorizontal: 6,
+    borderRadius: radius.sm,
+    borderWidth: 1,
+    borderBottomWidth: 4,
+    borderColor: '#5FB4E8',
+    backgroundColor: '#D9F0FF',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   setBody: { gap: 10, paddingTop: 4, paddingBottom: 8 },
   setHead: { flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 4 },
   wordRow: {
